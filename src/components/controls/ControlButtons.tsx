@@ -1,12 +1,6 @@
 import { STATUS_PANEL_HEIGHT } from "../layout";
 import React, { useContext } from "react";
-import {
-  View,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Image,
-} from "react-native";
+import { View, TouchableOpacity, Text, StyleSheet, Image } from "react-native";
 
 import LocationContext from "../../context/location";
 import { MID_LABEL_TEXT, NEAR_LABEL_TEXT, Statuses } from "../../api/index";

@@ -72,7 +72,7 @@ export const Map = ({
     targetLocationRef.current = targetLocation;
     mapRef.current.animateToRegion(
       createRegion(targetLocation.point, BOUNDING_WIDTH_METERS),
-      2000
+      2000,
     );
   }
 
@@ -151,8 +151,8 @@ export const Map = ({
               dlf?.followType === FollowType.ALWAYS
                 ? "green"
                 : dlf?.followType === FollowType.NEAR
-                ? "blue"
-                : "black";
+                  ? "blue"
+                  : "black";
 
             return (
               <Marker

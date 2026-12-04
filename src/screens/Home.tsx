@@ -1,11 +1,5 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
-import {
-  Image,
-  StyleSheet,
-  View,
-  AppState,
-  Dimensions,
-} from "react-native";
+import { Image, StyleSheet, View, AppState, Dimensions } from "react-native";
 import { Map } from "../components/controls/Map";
 import * as Location from "expo-location";
 import ControlButtons from "../components/controls/ControlButtons";
@@ -31,7 +25,6 @@ import * as config from "../config";
 
 import LocationContext from "../context/location";
 
-
 export default function App() {
   const [loading, setloading] = useState<boolean>(true);
   const [, setErrorMsg] = useState<string>("");
@@ -43,12 +36,11 @@ export default function App() {
     return { width, height };
   });
   const historicalStrikesMinutes = useRef<number>(
-    config.minutesOfHistoricalStrikesBigView
+    config.minutesOfHistoricalStrikesBigView,
   );
 
   const [initialRegion, setInitialRegion] = useState<IRegion>();
   const [showsUserLocation, setShowsUserLocation] = useState<boolean>(true);
-
 
   // Context data
   const {
@@ -77,14 +69,14 @@ export default function App() {
 
     // Remove the cleared timers from the array
     refreshApiTimer.current = refreshApiTimer.current.filter(
-      (x) => !clearedTimers.includes(x)
+      (x) => !clearedTimers.includes(x),
     );
 
     console.log(
       "STOPPED Api Timers:",
       clearedTimers,
       "remaining timers",
-      refreshApiTimer.current
+      refreshApiTimer.current,
     );
   };
 
@@ -138,7 +130,7 @@ export default function App() {
         setTargetLocation(currentLocation);
         console.log(
           "Watching strikes due to currentLocation change: ",
-          currentLocation
+          currentLocation,
         );
       }
     }
@@ -150,7 +142,7 @@ export default function App() {
   const getStrikes = async (
     location: ICoords | undefined,
     minutesOfHistoricalStrikes: number,
-    distanceInMeters: number
+    distanceInMeters: number,
   ) => {
     stopApiTimers();
     console.log("clearing timers in getStrikes", refreshApiTimer.current);
@@ -181,7 +173,7 @@ export default function App() {
       } else if (config.demoMode && currentLocation && currentLocation.name) {
         console.log(
           "Since we are in demo mode, creating strikes for this location ",
-          currentLocation.name
+          currentLocation.name,
         );
         createDemoStrikes(currentLocation.point);
       }
@@ -189,14 +181,14 @@ export default function App() {
       setCurrentStrikes(
         location,
         strikes,
-        now - historicalStrikesMinutes.current * 60
+        now - historicalStrikesMinutes.current * 60,
       );
     };
 
     await fetchStrikes();
 
     refreshApiTimer.current.push(
-      setInterval(fetchStrikes, config.refreshApiTimerIntervalSeconds * 1000)
+      setInterval(fetchStrikes, config.refreshApiTimerIntervalSeconds * 1000),
     );
   };
 
@@ -210,13 +202,13 @@ export default function App() {
       getStrikes(
         userLocation.current,
         config.minutesOfHistoricalStrikesBigView,
-        INITIAL_DIAMETER_IN_METERS
+        INITIAL_DIAMETER_IN_METERS,
       );
     } else if (currentLocation) {
       getStrikes(
         currentLocation.point,
         config.minutesOfHistoricalStrikes,
-        BOUNDING_WIDTH_METERS
+        BOUNDING_WIDTH_METERS,
       );
     }
   };
@@ -238,7 +230,7 @@ export default function App() {
       if (coords) {
         console.log(
           "Watching strikes on init page due to device location",
-          coords
+          coords,
         );
         userLocation.current = coords;
         setInitialRegion(createRegion(coords, INITIAL_DIAMETER_IN_METERS));
@@ -251,7 +243,7 @@ export default function App() {
         const locationsByProximity = locations
           .map((siteLocation) => ({
             distanceInMeters: Math.floor(
-              getDistanceInMeters(siteLocation, userLocation.current!)
+              getDistanceInMeters(siteLocation, userLocation.current!),
             ),
             siteLocation,
           }))
@@ -294,9 +286,7 @@ export default function App() {
       ) : (
         <View style={StyleSheet.absoluteFill}>
           {screen.height > 0 ? (
-            <View
-              style={{ height: mapHeightFor(screen.width, screen.height) }}
-            >
+            <View style={{ height: mapHeightFor(screen.width, screen.height) }}>
               <Map
                 historicalStrikesMinutes={historicalStrikesMinutes.current}
                 initialRegion={initialRegion!}

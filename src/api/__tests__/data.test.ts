@@ -37,7 +37,13 @@ describe("location follows", () => {
   it("round-trips saved follows", async () => {
     const follows = [
       {
-        location: { id: "venue-1", name: "Venue", lat: 1, lon: 2, point: { lat: 1, lon: 2 } },
+        location: {
+          id: "venue-1",
+          name: "Venue",
+          lat: 1,
+          lon: 2,
+          point: { lat: 1, lon: 2 },
+        },
         followType: FollowType.ALWAYS,
       },
     ];
@@ -57,6 +63,8 @@ describe("searchLocations (Denver venues)", () => {
   });
 
   it("respects the size limit", async () => {
-    expect(await searchLocations({ lat: 39.74, lon: -104.99, size: 3 })).toHaveLength(3);
+    expect(
+      await searchLocations({ lat: 39.74, lon: -104.99, size: 3 }),
+    ).toHaveLength(3);
   });
 });

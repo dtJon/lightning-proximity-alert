@@ -12,21 +12,24 @@ export const num = (value: string | undefined, fallback: number): number => {
 export const flag = (value: string | undefined, fallback: boolean): boolean =>
   value === undefined ? fallback : value.toLowerCase() === "true";
 
-export const enableLogging = flag(process.env.EXPO_PUBLIC_ENABLE_LOGGING, false);
+export const enableLogging = flag(
+  process.env.EXPO_PUBLIC_ENABLE_LOGGING,
+  false,
+);
 
 export const minutesOfHistoricalStrikesBigView = num(
   process.env.EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES_BIG_VIEW,
-  30
+  30,
 );
 
 export const minutesOfHistoricalStrikes = num(
   process.env.EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES,
-  30
+  30,
 );
 
 export const refreshApiTimerIntervalSeconds = num(
   process.env.EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS,
-  15
+  15,
 );
 
 /** Shows the simulation label and replays the recorded storm. On unless set to "false". */

@@ -24,7 +24,9 @@ describe("recorded storm replay file", () => {
       expect(Math.abs(east)).toBeLessThan(40_000);
       expect(Math.abs(north)).toBeLessThan(40_000);
     }
-    const meanEast = storm.strikes.reduce((s: number, [, e]: number[]) => s + e, 0) / storm.count;
+    const meanEast =
+      storm.strikes.reduce((s: number, [, e]: number[]) => s + e, 0) /
+      storm.count;
     expect(Math.abs(meanEast)).toBeLessThan(100);
   });
 
@@ -36,7 +38,7 @@ describe("recorded storm replay file", () => {
       out,
     ]);
     expect(readFileSync(out, "utf8")).toBe(
-      readFileSync(join(ROOT, "src/simulation/storm.json"), "utf8")
+      readFileSync(join(ROOT, "src/simulation/storm.json"), "utf8"),
     );
   });
 });

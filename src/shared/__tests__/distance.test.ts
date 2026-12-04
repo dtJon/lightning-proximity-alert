@@ -28,15 +28,14 @@ describe("getDistanceInMeters", () => {
   it("is symmetric", () => {
     expect(getDistanceInMeters(DENVER, BOULDER)).toBeCloseTo(
       getDistanceInMeters(BOULDER, DENVER),
-      6
+      6,
     );
   });
 
   it("measures one degree of latitude as about 111.2 km", () => {
-    expect(getDistanceInMeters({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBeCloseTo(
-      111_195,
-      -1
-    );
+    expect(
+      getDistanceInMeters({ lat: 0, lon: 0 }, { lat: 1, lon: 0 }),
+    ).toBeCloseTo(111_195, -1);
   });
 });
 
@@ -46,7 +45,7 @@ describe("getPointByBearingAndDistance", () => {
     (bearing) => {
       const point = getPointByBearingAndDistance(DENVER, 10_000, bearing);
       expect(getDistanceInMeters(DENVER, point)).toBeCloseTo(10_000, 0);
-    }
+    },
   );
 
   it("moves north on bearing 0 and east on bearing 90", () => {
@@ -60,7 +59,10 @@ describe("getPointByBearingAndDistance", () => {
 
 describe("bounding boxes and regions", () => {
   it("puts the bounding box corners on either side of the centre", () => {
-    const { bottomLeft, topRight } = getBoundingBoxByCoordinatesAndDistance(DENVER, 20_000);
+    const { bottomLeft, topRight } = getBoundingBoxByCoordinatesAndDistance(
+      DENVER,
+      20_000,
+    );
     expect(bottomLeft.lat).toBeLessThan(DENVER.lat);
     expect(bottomLeft.lon).toBeLessThan(DENVER.lon);
     expect(topRight.lat).toBeGreaterThan(DENVER.lat);
@@ -86,8 +88,14 @@ describe("bounding boxes and regions", () => {
   });
 
   it("converts between lat/lon and latitude/longitude shapes", () => {
-    expect(toLatitudeLongitude(DENVER)).toMatchObject({ latitude: 39.7392, longitude: -104.9903 });
-    expect(toLatLon({ latitude: 1, longitude: 2 })).toMatchObject({ lat: 1, lon: 2 });
+    expect(toLatitudeLongitude(DENVER)).toMatchObject({
+      latitude: 39.7392,
+      longitude: -104.9903,
+    });
+    expect(toLatLon({ latitude: 1, longitude: 2 })).toMatchObject({
+      lat: 1,
+      lon: 2,
+    });
   });
 });
 

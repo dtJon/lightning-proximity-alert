@@ -26,7 +26,7 @@ const getUniqueId = () => {
   const uid =
     Date.now().toString(36) +
     Math.floor(
-      Math.pow(10, 12) + Math.random() * 9 * Math.pow(10, 12)
+      Math.pow(10, 12) + Math.random() * 9 * Math.pow(10, 12),
     ).toString(36);
   return uid;
 };
@@ -50,7 +50,7 @@ export const searchStrikesByCoordinates = async ({
 
   console.log(
     `searchStrikesByCoordinates strikes at ${lat},${lon}: `,
-    strikes ? strikes.length : undefined
+    strikes ? strikes.length : undefined,
   );
   return strikes || [];
 };
@@ -68,7 +68,7 @@ export const getLocationById = async (id: string): Promise<string> => {
 
 const saveLocalData = async (
   key: LocalStorageKey,
-  value: any
+  value: any,
 ): Promise<void> => {
   try {
     await AsyncStorage.setItem(key, JSON.stringify(value));
@@ -78,7 +78,7 @@ const saveLocalData = async (
 };
 
 const retrieveLocalData = async <T = string>(
-  key: string
+  key: string,
 ): Promise<T | null> => {
   try {
     const value = await AsyncStorage.getItem(key);
@@ -110,7 +110,7 @@ const createDevice = async (deviceId?: string): Promise<IDevice> => {
 };
 
 export const saveLocationFollows = async (
-  locationFollows: ILocationFollow[]
+  locationFollows: ILocationFollow[],
 ): Promise<void> => {
   await saveLocalData(LocalStorageKey.LocationFollows, locationFollows);
 };
@@ -136,7 +136,7 @@ export const searchLocations = async ({
  */
 const search = async <T>(
   _path: string,
-  _queryStringParams?: IKeyValue
+  _queryStringParams?: IKeyValue,
 ): Promise<T[]> => {
   return [];
 };
@@ -147,7 +147,7 @@ interface IKeyValue {
 
 export const getLocationFollows = async (): Promise<ILocationFollow[]> => {
   const deviceLocationFollows = await retrieveLocalData<ILocationFollow[]>(
-    LocalStorageKey.LocationFollows
+    LocalStorageKey.LocationFollows,
   );
 
   return deviceLocationFollows || [];
@@ -162,4 +162,3 @@ export const getOrCreateDevice = async (): Promise<IDevice> => {
   await saveLocalData(LocalStorageKey.Device, newDevice);
   return newDevice;
 };
-

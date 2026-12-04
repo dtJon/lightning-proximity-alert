@@ -17,5 +17,5 @@ export const MIN_FACILITY_LIST_HEIGHT = 150;
 export const mapHeightFor = (width: number, height: number): number =>
   Math.max(
     0,
-    Math.min(width, height - STATUS_PANEL_HEIGHT - MIN_FACILITY_LIST_HEIGHT)
+    Math.min(width, height - STATUS_PANEL_HEIGHT - MIN_FACILITY_LIST_HEIGHT),
   );
