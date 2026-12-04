@@ -8,16 +8,104 @@ strike before it gives the all-clear.
 
 The app was originally built against a live AWS backend fed by a commercial lightning
 data feed and tested through TestFlight. This version runs with **no backend at all**: it
-replays a real recorded thunderstorm around whoever opens it, so it can be run in Expo Go
+replays a real recorded thunderstorm over downtown Denver, so it can be run in Expo Go
 anywhere, any day.
+
+The app's rules (distance bands, statuses, the countdown, the map, the storm replay and the
+known defects of the original) are written up in [`spec.md`](spec.md).
 
 ## Running it
 
-_(Instructions land with the Expo upgrade; see the project checklist.)_
+You need a current LTS release of Node, npm, access to this repository (it is private), and
+either the Expo Go app on a phone or an iOS Simulator or
+Android emulator. The app uses Expo SDK 58, so Expo Go must be a version that supports SDK 58.
+
+```bash
+git clone https://github.com/dtJon/lightning-proximity-alert.git
+cd lightning-proximity-alert
+npm ci
+npx expo start
+```
+
+- **On a phone:** sign in to the same Expo account in Expo Go and in the terminal
+  (`npx expo login`), then scan the QR code that `npx expo start` prints (with the Camera app on
+  iOS, or from Expo Go on Android). If the phone is not on the same network as the computer, use
+  `npx expo start --tunnel`.
+- **On a simulator:** press `i` for the iOS Simulator or `a` for the Android emulator.
+
+Allow location access when asked. In demo mode the app places you in downtown Denver whatever
+your real position, so the storm and the venues line up.
+
+### What you will see
+
+The storm starts as soon as the app opens, in real time at the default speed of 3× (the red
+**Demo Mode 3x** tag):
+
+| T+ (min:sec) | What happens                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| 0:00         | The storm is already on the map to the west. The Select Facility list is open. Status **All Clear**.                  |
+| about 0:45   | Strikes within 20 miles: **Prepare to Shelter**. The list closes to show the strike counter.                          |
+| about 2:43   | A strike within 10 miles: **Shelter Immediately**, and the 30:00 countdown starts. Each new close strike restarts it. |
+| about 16:00  | The countdown runs out: **All Clear** again.                                                                          |
+
+Pick a venue from **Show Locations** to move the 10- and 20-mile rings to it. Quitting the app
+and opening it again starts a fresh storm; switching away and back carries on the same one.
+
+### Settings
+
+Settings are `EXPO_PUBLIC_*` environment variables, read in `src/config.ts` when the app is
+bundled. Restart with `npx expo start --clear` after changing one.
+
+| Variable                                         | Default | What it does                                                                                                                   |
+| ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `EXPO_PUBLIC_SIM_SPEED`                          | `3`     | How much faster than real time the storm and the countdown run. `1` is real time; `10` plays a whole storm in about 6 minutes. |
+| `EXPO_PUBLIC_DEMO_MODE`                          | `true`  | Replays the storm over Denver.                                                                                                 |
+| `EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS` | `15`    | How often the app asks for strikes.                                                                                            |
+| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES`      | `30`    | The strike window.                                                                                                             |
+| `EXPO_PUBLIC_ENABLE_LOGGING`                     | `false` | Logs the strike counts and status changes.                                                                                     |
+
+For example, to watch a whole storm quickly:
+
+```bash
+EXPO_PUBLIC_SIM_SPEED=10 npx expo start --clear
+```
+
+### Checks
+
+```bash
+npx jest
+npx tsc --noEmit
+npm run format:check
+```
 
 ## How the simulated storm works
 
-_(Lands with the simulation layer.)_
+The app's screens ask for strikes exactly as they asked the old AWS search API: "strikes within
+this distance of this point, in the last 30 minutes, up to now", every 15 seconds. In
+`src/api/data.ts` that request is now answered on the phone instead of by a server, so nothing
+above the API layer knows the storm is simulated.
+
+1. **The recording.** `src/simulation/storm.json` holds the 319 cloud-to-ground strikes of a
+   storm near Greeley, Colorado, on 2023-06-30, about 71 minutes long. Each strike is stored as
+   seconds since the storm's first strike and metres east and north of the storm's centre, so
+   the real coordinates and dates are gone. `scripts/build-storm.js` rebuilds it from the CSV in
+   `scripts/data/`.
+2. **Placing it.** When the first request comes in, `placeStrikes` in
+   `src/simulation/replay.ts` places every strike around that point:
+   - **Where:** the storm's centre starts 45 km west and drifts 25 km east over the replay, so it
+     crosses you; each strike keeps its own offset from the centre, so the storm keeps its shape.
+   - **When:** the 71 minutes are compressed into 30, and the session starts 8 storm-minutes in.
+     The earlier strikes get times before the app opened, so the first request returns a storm
+     already in progress, as the real server would have.
+3. **The clock.** `nowSeconds()` (`src/shared/time.ts`) follows a virtual clock that starts with
+   the session and runs `EXPO_PUBLIC_SIM_SPEED` times faster. The strike window, strike expiry,
+   marker fading and the countdown all read it, so they stay in step with the storm.
+4. **Answering.** `searchStrikes` filters the placed strikes for the request: within the
+   distance, between `now - secondsAgo` and `now`, newest first, at most 200.
+
+The session lives in memory only (`src/simulation/session.ts`): each launch starts a fresh
+storm, and a new one also starts once a storm and its countdown are over. Tests in
+`src/simulation/__tests__/` pin the schedule above.
 
 ## The original production backend (retired)
 

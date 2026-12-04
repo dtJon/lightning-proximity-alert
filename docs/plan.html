@@ -175,7 +175,7 @@ const phases=[
 {t:"4 · Tests and docs",n:"Tests cover only the simulation, not the old backend.",items:[
 {id:"p4-jest",s:"doing",t:"<b>Add Jest tests for the shim:</b> distance and time filters, the size cap, response shape matching <code>IStrike</code>, and the status timeline.",n:"54 tests now: distance maths, config, the data layer, venues, the storm file and its replay, a whole-storm status timeline, the virtual clock and session, the status and countdown rules (<code>src/rules/status.ts</code>), and an app smoke test. The rules are written up in <code>spec.md</code>."},
 {id:"p4-backend",s:"done",t:"<b>Write the README section on the original AWS backend:</b> a diagram and a plain-language walkthrough of how lightning data came in (feed → S3 event → Python and TypeScript Lambdas → OpenSearch), the NOAA GRIB2 parsing prototype, how the app's API calls were answered, and security and operations.",n:"The backend code itself is not carried into the new repo."},
-{id:"p4-readme",s:"todo",t:"<b>Finish the rest of the README:</b> how to run it in Expo Go, how the replay works, and the settings.",n:""},
+{id:"p4-readme",s:"done",t:"<b>Finish the rest of the README:</b> how to run it in Expo Go, how the replay works, and the settings.",n:"Done in PR #2: running it on a phone or simulator, what you will see (the T+ schedule), the settings, the checks, and how the simulated storm works."},
 {id:"p4-shots",s:"todo",t:"<b>Add screenshots and a short screen recording</b> of the storm passing over.",n:"Taken from a simulator on your Mac."}
 ]},
 {t:"5 · Ship",n:"",items:[
