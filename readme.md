@@ -3,9 +3,9 @@
 **Lightning Proximity Alert** tells the people running an outdoor venue when lightning is getting
 close enough to clear the field, and when it is safe to go back out.
 
-Stadiums, golf courses, parks and sports fields commonly follow a simple safety rule: when lightning
-strikes within about 10 miles, everyone takes shelter, and play only resumes once 30 minutes have
-passed without another strike that close. This app tracks that for them. It plots
+The app applies a simple safety rule: when lightning strikes within 10 miles, everyone takes
+shelter, and it is only safe to go back out once 30 minutes have passed without another strike
+that close. It plots
 cloud-to-ground strikes on a map around the venue (or around you), counts the strikes within 10
 and 20 miles over the last 30 minutes, and shows one clear status:
 
@@ -44,8 +44,7 @@ defects of the original) are written up in [`spec.md`](spec.md).
 **The original system** had three parts:
 
 1. **A lightning data pipeline on AWS.** Strikes from a commercial lightning feed were cleaned,
-   de-duplicated and loaded into Amazon OpenSearch, in 30-minute indexes that expired on their
-   own.
+   de-duplicated and loaded into Amazon OpenSearch, in 30-minute indexes.
 2. **APIs.** A search API (API Gateway and a Lambda) answered "strikes within this distance in
    the last N seconds" and "venues near here". A second API kept devices, venues and follow
    settings in DynamoDB.
@@ -79,10 +78,10 @@ npm ci
 npx expo start
 ```
 
-- **On a phone:** sign in to the same Expo account in Expo Go and in the terminal
-  (`npx expo login`), then scan the QR code that `npx expo start` prints (with the Camera app on
+- **On a phone:** scan the QR code that `npx expo start` prints (with the Camera app on
   iOS, or from Expo Go on Android). If the phone is not on the same network as the computer, use
-  `npx expo start --tunnel`.
+  `npx expo start --tunnel`. On an iPhone, Expo Go and the terminal must be signed in to the same
+  Expo account (`npx expo login`).
 - **On a simulator:** press `i` for the iOS Simulator or `a` for the Android emulator.
 
 Allow location access when asked. In demo mode the app places you in downtown Denver whatever
@@ -108,13 +107,14 @@ and opening it again starts a fresh storm; switching away and back carries on th
 Settings are `EXPO_PUBLIC_*` environment variables, read in `src/config.ts` when the app is
 bundled. Restart with `npx expo start --clear` after changing one.
 
-| Variable                                         | Default | What it does                                                                                                                   |
-| ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `EXPO_PUBLIC_SIM_SPEED`                          | `3`     | How much faster than real time the storm and the countdown run. `1` is real time; `10` plays a whole storm in about 6 minutes. |
-| `EXPO_PUBLIC_DEMO_MODE`                          | `true`  | Replays the storm over Denver.                                                                                                 |
-| `EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS` | `15`    | How often the app asks for strikes.                                                                                            |
-| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES`      | `30`    | The strike window.                                                                                                             |
-| `EXPO_PUBLIC_ENABLE_LOGGING`                     | `false` | Logs the strike counts and status changes.                                                                                     |
+| Variable                                             | Default | What it does                                                                                                                                       |
+| ---------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_SIM_SPEED`                              | `3`     | How much faster than real time the storm and the countdown run. `1` is real time; `10` runs a whole storm, countdown included, in about 5 minutes. |
+| `EXPO_PUBLIC_DEMO_MODE`                              | `true`  | Places you in downtown Denver and shows the Demo Mode tag. With `false` the app uses your real position, and the storm replays around it.          |
+| `EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS`     | `15`    | How often the app asks for strikes.                                                                                                                |
+| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES`          | `30`    | The strike window around a picked facility.                                                                                                        |
+| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES_BIG_VIEW` | `30`    | The strike window around you before a facility is picked.                                                                                          |
+| `EXPO_PUBLIC_ENABLE_LOGGING`                         | `false` | Logs the strike counts and status changes.                                                                                                         |
 
 For example, to watch a whole storm quickly:
 
