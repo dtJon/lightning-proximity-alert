@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning Proximity Alert plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a living project checklist, calm and exact
+   IDEA the app's own alert screen: purple header band, storm intensity strip, status colours
+   PICTURE the real Greeley storm replayed at 2x: strikes per wall-clock minute, then the all-clear countdown
+   COLOUR app purple #511471 band, cyan #71cafd accent, status green/yellow/red for state only
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT purple band: title, finding, progress + chart full width; then phases as one checklist column with a side rail of decisions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a18);--ink:light-dark(#1a1220,#f1ecf4);--mute:light-dark(#5d5466,#b3a8bb);--rule:light-dark(#e4dde9,#2c2135);--panel:light-dark(#f6f2f8,#1b1222);--band:#511471;--band2:#3b0e53;--cyan:#71cafd;--green:#38b349;--yellow:#fbdc15;--red:#d0021b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:linear-gradient(180deg,var(--band),var(--band2));color:#fff}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:800;text-wrap:balance}
+.top h1 span{color:var(--cyan)}
+.lede{max-width:66ch;color:#e6dcef;margin:14px 0 0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:26px 0 18px}
+.stat{border-top:1px solid #ffffff40;padding-top:10px}
+.stat b{display:block;font:800 clamp(26px,3.4vw,36px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.stat small{color:#d4c6df;font-size:14px}
+.meter{height:10px;background:#ffffff26;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--cyan);width:0;transition:width .6s}
+.chart{margin-top:26px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:10px;padding:16px 16px 12px}
+.chart h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.chart p{margin:0 0 12px;color:#d4c6df;font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));align-items:end;gap:3px;height:170px;border-bottom:1px solid #ffffff55}
+.bars div{background:var(--cyan);border-radius:2px 2px 0 0;position:relative}
+.bars div.cd{background:repeating-linear-gradient(135deg,#ffffff30 0 4px,#ffffff12 4px 8px);height:12px!important;border-radius:0}
+.bars div em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 13px "Red Hat Text";font-style:normal;color:#fff;white-space:nowrap;padding-bottom:2px}
+.axis{display:grid;grid-template-columns:1fr 1fr;font-size:13px;color:#d4c6df;margin-top:6px}
+.axis span:last-child{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#d4c6df;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.phase{margin-bottom:34px}
+.phase h2{font-size:26px;font-weight:800;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.phase h2 small{font:500 14px "Red Hat Text";color:var(--mute)}
+.phase>p{margin:6px 0 10px;color:var(--mute);max-width:66ch}
+ul.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+ul.check li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.box{width:20px;height:20px;border:2px solid var(--mute);border-radius:4px;margin-top:2px;display:grid;place-items:center}
+li.done .box{background:var(--green);border-color:var(--green)}
+li.done .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li.doing .box{border-color:var(--yellow);background:color-mix(in srgb,var(--yellow) 30%,transparent)}
+li.you .box{border-style:dashed}
+li.done .t{color:var(--mute)}
+.t b{font-weight:700}
+.t .n{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font-size:13px;padding:0 7px;border-radius:9px;margin-left:6px;background:var(--panel);border:1px solid var(--rule);white-space:nowrap}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+aside .card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px;margin-bottom:18px}
+aside h3{font-size:19px;font-weight:800;margin-bottom:10px}
+aside dl{margin:0}
+aside dt{font-weight:700;font-size:15px}
+aside dd{margin:0 0 12px;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>Lightning Proximity <span>Alert</span>: simulated storm build plan</h1>
+<p class="lede">Rebuild the old Expo app as a standalone portfolio piece. A real 2023 Colorado storm is replayed around whoever opens it, at 2× speed, through a shim that answers the same API calls the AWS backend used to. It ships as a fresh, generically named repo, and the original repo stays untouched as the archive.</p>
+<div class="stats">
+<div class="stat"><b id="sDone">0 / 0</b><small>steps done</small></div>
+<div class="stat"><b>319</b><small>real strikes after removing duplicates</small></div>
+<div class="stat"><b>71 → 30 min</b><small>storm time, compressed</small></div>
+<div class="stat"><b>2×</b><small>playback speed (<code style="background:#ffffff1a;color:#fff">EXPO_PUBLIC_SIM_SPEED</code>)</small></div>
+</div>
+<div class="meter" aria-label="Progress"><i id="meter"></i></div>
+<div class="chart">
+<h3>What the user sees: about 15 minutes of storm, then a 15-minute all-clear countdown</h3>
+<p>Strikes per wall-clock minute at 2×, from the Greeley, CO storm of 30 June 2023. The opening and minute-10 bursts drive the Prepare and Shelter alerts.</p>
+<div class="bars" id="bars" role="img" aria-label="Strikes per minute: burst of 47 in minute 1, steady 12 to 32 per minute, a peak of 62 at minute 10, then tapering to near zero by minute 15, followed by 15 minutes of countdown."></div>
+<div class="axis"><span>0 min</span><span>30 min wall clock</span></div>
+<div class="legend"><span><i style="background:var(--cyan)"></i>strikes per minute (peak 62)</span><span><i style="background:#ffffff40"></i>30-minute all-clear countdown, shown in 15 at 2×</span></div>
+</div>
+</div>
+</header>
+
+<div class="band">
+<div class="wrap main">
+<main id="phases"></main>
+<aside>
+<div class="card">
+<h3>Decisions</h3>
+<dl>
+<dt>Repository</dt><dd>Fresh private repo <code>lightning-proximity-alert</code>. The old <code>strike-alert-react</code> repo is the frozen archive, so no history rewrite is needed.</dd>
+<dt>App name</dt><dd>“Lightning Proximity Alert” wherever someone sees it: the app's display name, header and README. Internal identifiers, asset names and “demo” in the code stay, so it still reads as a real app that gained a simulation mode.</dd>
+<dt>Runtime</dt><dd>Expo Go for now, no TestFlight build.</dd>
+<dt>Data</dt><dd>The real Greeley storm, not a synthetic one.</dd>
+<dt>Speed</dt><dd>2× by default, set by <code>EXPO_PUBLIC_SIM_SPEED</code>.</dd>
+<dt>Pushing</dt><dd>Claude pushes regularly to its working branch, because this cloud container is temporary and unpushed work would be lost with it. The <code>git push</code> block has been removed.</dd>
+<dt>Old backend code</dt><dd>Deleted from the new repo. The README describes its architecture instead.</dd>
+<dt>No AWS</dt><dd>Nothing on AWS is needed. All five backend calls (strike search, location search, device get and create, server-side random strikes) are simulated or kept on the phone. The live AWS code, Amplify, the GraphQL code and aws-sdk are deleted.</dd>
+</dl>
+</div>
+<div class="card">
+<h3>Where the storm came from</h3>
+<p style="margin:0;font-size:15px;color:var(--mute)">It isn't in git. <code>backend/strikealerts_putstorm_moveable.py</code> reads it from <code>storage.googleapis.com/lab-storage-items/strikedata-greeley-6-30-2023.csv</code>, which still downloads. The file has 2,392 rows, but most are repeated polls; 319 strikes are unique. A copy gets committed so the app doesn't depend on that bucket.</p>
+</div>
+<div class="card">
+<h3>API contract the shim copies</h3>
+<div class="scroll"><table>
+<tr><th>Call</th><th>Returns</th></tr>
+<tr><td><code>GET search/strikes/distance</code> with lat, lon, secondsAgo, distanceKm, size=200</td><td>Array of strikes: id, timestamp in epoch seconds, pulseType, dateTimeISO, point {lat, lon}. Only strikes from now − secondsAgo up to now, within distanceKm, at most size.</td></tr>
+<tr><td><code>GET search/locations/distance</code></td><td>Array of locations: id, name, point</td></tr>
+<tr><td><code>GET/POST device/{id}</code></td><td>Device record in DynamoDB's JSON format. The shim keeps it local instead.</td></tr>
+<tr><td><code>POST createRandomStrikes</code></td><td>Does nothing in the simulation.</td></tr>
+</table></div>
+</div>
+</aside>
+</div>
+</div>
+<footer class="band"><div class="wrap">Status key: green = done, yellow = in progress, dashed = needs you. Claude ticks boxes here as the work lands. Each phase goes on its own branch with a pull request into <code>main</code> of <code>dtJon/lightning-proximity-alert</code>.</div></footer>
+
+<script>
+{
+const S={todo:"",doing:"doing",done:"done",you:"you"};
+const phases=[
+{t:"0 · Preserve and prepare",n:"Keep the old version exactly as it is, and get the data and the name sorted.",items:[
+{id:"p0-archive",s:"done",t:"<b>Treat the old repo as the archive.</b> Optionally tag its <code>main</code> as <code>v1.0-aws-testflight</code>.",n:"Confirmed: the old repo stays as the archive. No tag added."},
+{id:"p0-storm",s:"done",t:"<b>Find a real storm dataset.</b> Greeley CSV located and analysed.",n:"319 strikes, about 64 × 51 km, which fits the 74 km location view."},
+{id:"p0-vendor",s:"done",t:"<b>Commit a copy of the storm data.</b> Remove duplicate rows and store it as offsets from the storm's start and centre.",n:"Done: <code>src/simulation/storm.json</code> (6 KB, 319 strikes over 71.4 min), rebuilt from <code>scripts/data/greeley-2023-06-30.csv</code> with <code>npm run build-storm</code>."},
+{id:"p0-secrets",s:"done",t:"<b>Remove secrets and clutter from the new tree.</b> AWS session keys in the putstorm notebooks, the API key in <code>data.ts</code> and <code>api-queries.txt</code>, and two 38 MB <code>AWSCLIV2.pkg</code> files.",n:"Done in commit 8ce4b4a: also removed the AWS endpoints, SSO scripts and all backend folders, and a final scan finds no keys or AWS hosts left. The old history still has the keys, which is why the new repo starts fresh."},
+{id:"p0-rotate",s:"you",t:"<b>Delete or rotate the old API Gateway key</b> in the AWS account.",n:"It's in the archive repo's history."},
+{id:"p0-rename",s:"done",t:"<b>Rename what users see to Lightning Proximity Alert:</b> the header title, the app name in <code>app.json</code>, and the README.",n:"Internal names, the slug, IDs and image assets stay as they are."}
+]},
+{t:"1 · Upgrade",n:"From Expo SDK 49, React Native 0.71 and React 17 (which don't match each other) straight to the latest SDK.",items:[
+{id:"p1-expo",s:"done",t:"<b>Upgrade to the latest Expo SDK</b> with <code>npx expo install expo@latest --fix</code>, and <code>expo-doctor</code> passing.",n:"Now on Expo SDK 58, React Native 0.88 and React 19, using npm. expo-doctor passes except two checks that need network access we don't have here. <code>app.config.js</code> was quietly overriding <code>app.json</code>, so it was replaced by <code>src/config.ts</code>."},
+{id:"p1-prune",s:"done",t:"<b>Remove all AWS and dead dependencies:</b> Amplify, the GraphQL code, Cognito, aws-sdk, expo-updates, push-notification, geolocation-service, expo-permissions, node-fetch, splash-screen and cli-platform-ios, plus the <code>amplify/</code> folder.",n:"Done. Also removed push notifications, geofencing and Reanimated."},
+{id:"p1-nav",s:"done",t:"<b>Move React Navigation from 6 to 7</b> and fix the TypeScript errors (timer types, strict mode).",n:"Done: <code>tsc</code> is clean."},
+{id:"p1-shared",s:"done",t:"<b>Make the app build on its own.</b> Copy the shared types and geo maths from <code>strike-alert-backend/src/api</code> into <code>src/shared</code>.",n:""},
+{id:"p1-bundle",s:"done",t:"<b>Check the app bundles for iOS and Android</b> with <code>expo export</code>, in CI or here.",n:"Done: iOS and Android each bundle about 1,090 modules. In <a href=\"https://github.com/dtJon/lightning-proximity-alert/pull/1\">PR #1</a>."}
+]},
+{t:"2 · Simulation layer",n:"Shim the API where the requests go out, so everything above it runs unchanged.",items:[
+{id:"p2-iface",s:"todo",t:"<b>Replace <code>src/api/data.ts</code> with a simulated data layer</b> that takes the same <code>strikes/distance</code> and <code>locations/distance</code> requests and returns the same response shapes. Delete all AWS code.",n:"Checked: no feature needs a server. Push was never switched on, follow modes were already saved on the phone, and the Amplify/GraphQL code was dead."},
+{id:"p2-clock",s:"todo",t:"<b>Add a virtual clock behind <code>nowSeconds()</code>.</b> Speed comes from <code>EXPO_PUBLIC_SIM_SPEED</code> (default 2); the session start is saved so a reload carries on.",n:"The countdown, marker fading and queries all follow it automatically."},
+{id:"p2-strikes",s:"todo",t:"<b>Answer <code>strikes/distance</code> the way the server did:</b> place the offsets around the user's GPS position, compress 71 minutes into 30, keep only strikes in the time window and radius, newest first, at most <code>size</code>.",n:""},
+{id:"p2-track",s:"todo",t:"<b>Tune the storm placement</b> so the user sees All Clear, then Prepare, then Shelter, then the countdown and All Clear again.",n:"A script runs the whole timeline and checks the status order."},
+{id:"p2-locs",s:"todo",t:"<b>Simulate locations and the device.</b> Three or four invented venues near the user, a device created on the phone, and <code>createDemoStrikes</code> doing nothing.",n:""}
+]},
+{t:"3 · Simulation UX and fixes",n:"Make the alert sequence visible from the user's own position.",items:[
+{id:"p3-rings",s:"todo",t:"<b>Show the 10- and 20-mile rings, the status and the countdown around the user's GPS position</b>, not only around a selected venue.",n:""},
+{id:"p3-banner",s:"todo",t:"<b>Add a small “Simulated storm” label</b> with the storm clock and a Replay button, in place of the old “Demo Mode” badge.",n:"Unobtrusive, but it keeps a safety app honest about where its data comes from."},
+{id:"p3-bugs",s:"doing",t:"<b>Fix known bugs:</b> the demo-mode flag is always true, <code>enableLogging</code> is a string, the poll keeps a stale location, the AppState listener cleanup loses <code>this</code>, results aren't sorted, and <code>console.clear()</code> and <code>process.env</code> logging.",n:"Fixed in Phase 1: the demo flag, <code>enableLogging</code> and the <code>process.env</code> logging."}
+]},
+{t:"4 · Tests and docs",n:"Tests cover only the simulation, not the old backend.",items:[
+{id:"p4-jest",s:"doing",t:"<b>Add Jest tests for the shim:</b> distance and time filters, the size cap, response shape matching <code>IStrike</code>, and the status timeline.",n:"Started: 30 tests cover distance maths, config, the data layer, the storm file and an app smoke test. Every phase adds tests, and each PR lists simulator steps for you to try."},
+{id:"p4-backend",s:"done",t:"<b>Write the README section on the original AWS backend:</b> a diagram and a plain-language walkthrough of how lightning data came in (feed → S3 event → Python and TypeScript Lambdas → OpenSearch), the NOAA GRIB2 parsing prototype, how the app's API calls were answered, and security and operations.",n:"The backend code itself is not carried into the new repo."},
+{id:"p4-readme",s:"todo",t:"<b>Finish the rest of the README:</b> how to run it in Expo Go, how the replay works, and the settings.",n:""},
+{id:"p4-shots",s:"todo",t:"<b>Add screenshots and a short screen recording</b> of the storm passing over.",n:"Taken from a simulator on your Mac."}
+]},
+{t:"5 · Ship",n:"",items:[
+{id:"p5-repo",s:"done",t:"<b>Create the private repo <code>lightning-proximity-alert</code></b> and push the cleaned tree as the first commit.",n:"Done: the cleaned tree is on <code>main</code> as one fresh commit (90668d1) with no old history. Each phase from here gets its own branch and pull request."},
+{id:"p5-go",s:"you",t:"<b>Run it in Expo Go</b> with <code>npx expo start --tunnel</code> from your machine, or publish an EAS Update so you have a QR code to share.",n:"Needs your Expo account."}
+]}
+];
+const all=phases.flatMap(p=>p.items);
+const done=all.filter(i=>i.s==="done").length;
+document.getElementById("sDone").textContent=done+" / "+all.length;
+document.getElementById("meter").style.width=(100*done/all.length)+"%";
+document.getElementById("phases").innerHTML=phases.map(p=>`<section class="phase"><h2>${p.t}<small>${p.items.filter(i=>i.s==="done").length} of ${p.items.length}</small></h2>${p.n?`<p>${p.n}</p>`:""}<ul class="check">${p.items.map(i=>`<li id="${i.id}" class="${S[i.s]}"><span class="box" aria-label="${i.s}"></span><span class="t">${i.t}${i.s==="you"?'<span class="tag">you</span>':""}${i.n?`<span class="n">${i.n}</span>`:""}</span></li>`).join("")}</ul></section>`).join("");
+const perMin=[47,12,25,32,25,26,19,20,31,62,6,3,7,1,3];
+const max=Math.max(...perMin);
+const cells=perMin.map((v,k)=>`<div style="height:${Math.max(2,100*v/max)}%">${v===max||k===0?`<em>${v}</em>`:""}</div>`).concat(Array.from({length:15},()=>'<div class="cd"></div>'));
+document.getElementById("bars").innerHTML=cells.join("");
+}
+</script>
+</body>
+</html>
