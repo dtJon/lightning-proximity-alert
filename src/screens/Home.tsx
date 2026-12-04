@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   View,
-  SafeAreaView,
   AppState,
   TouchableOpacity,
 } from "react-native";
@@ -276,14 +275,14 @@ export default function App() {
   return (
     <View style={styles.container}>
       {loading ? (
-        <SafeAreaView>
+        <View>
           <Image
             source={require("../../assets/icon.png")}
             resizeMode="contain"
           />
-        </SafeAreaView>
+        </View>
       ) : (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
           <Map
             historicalStrikesMinutes={historicalStrikesMinutes.current}
             initialRegion={initialRegion!}
@@ -311,7 +310,7 @@ export default function App() {
             }}
             haveOutsideTouch={true}
           />
-        </SafeAreaView>
+        </View>
       )}
     </View>
   );
