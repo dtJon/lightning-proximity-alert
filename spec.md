@@ -169,7 +169,7 @@ step without that branch's logic changes (see §14).
   starts at the real start time and runs `config.simSpeed` times faster (default 1, real time;
   `EXPO_PUBLIC_SIM_SPEED=10` for testing). `nowSeconds()` follows the virtual clock (`setClock`),
   so the window, expiry, countdown and marker fading all run on it.
-- **S3.** Placement: 30 s of clear sky, then the 71-minute recording compressed into 400 s; the
+- **S3.** Placement: 10 s of clear sky, then the 71-minute recording compressed into 400 s; the
   storm centre starts 50 km west of the origin and drifts 70 km east over the playback, so it
   crosses the origin. It starts nearer and moves faster than a real storm so the demo wait is
   short.
@@ -179,9 +179,9 @@ step without that branch's logic changes (see §14).
   the last has ended (lead-in + playback + 30 min + 60 s) or the query point is more than 50 km
   from the origin.
 - **S6.** The demo schedule, in real time (T+ minutes:seconds after the app starts) at 1×,
-  around downtown Denver: first strike T+0:30, off the map; first strikes at the west edge of the
-  map T+0:48; Prepare T+2:24 (the facility list closes, R36); Shelter T+3:30 with the countdown;
-  last strike within 10 mi about T+5:07; All Clear about T+35. Pinned by tests in
+  around downtown Denver: first strike T+0:10, off the map; first strikes at the west edge of the
+  map T+0:28; Prepare T+2:04 (the facility list closes, R36); Shelter T+3:10 with the countdown;
+  last strike within 10 mi about T+4:47; All Clear about T+35. Pinned by tests in
   `src/simulation/__tests__/replay.test.ts`.
 - **S7.** In demo mode the user's position is downtown Denver (39.7392, -104.9903), but the
   location permission prompt still shows (plan item `p2-denver`).

@@ -13,11 +13,11 @@ const storm: {
 /** Virtual seconds of clear sky before the first strike. */
 /*
  * Tuned so a viewer at 1x sees, in real time: the first strikes at the west
- * edge of the map at T+0:48, Prepare at T+2:24, Shelter at T+3:30, the last
- * strike within 10 miles about T+5:07, and All Clear 30 minutes after that.
+ * edge of the map at T+0:28, Prepare at T+2:04, Shelter at T+3:10, the last
+ * strike within 10 miles about T+4:47, and All Clear 30 minutes after that.
  * The storm starts nearer and moves faster than a real one so the wait is short.
  */
-export const LEAD_IN_SECONDS = 30;
+export const LEAD_IN_SECONDS = 10;
 /** The 71-minute recording is compressed into this many virtual seconds. */
 export const PLAYBACK_SECONDS = 400;
 /** Where the storm's centre starts, relative to you: this far west. */

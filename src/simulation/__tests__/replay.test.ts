@@ -91,23 +91,23 @@ describe("the demo schedule, in real time at 1x", () => {
   const distance = (s: IStrike) => getDistanceInMeters(DENVER, s.point);
   const EDGE = 37_000; // half the width of the 46-mile map
 
-  it("shows the first strikes at the west edge of the map about T+0:48", () => {
+  it("shows the first strikes at the west edge of the map within T+0:30", () => {
     const t = first((s) => distance(s) < EDGE);
-    expect(t).toBeGreaterThanOrEqual(40);
-    expect(t).toBeLessThanOrEqual(60);
+    expect(t).toBeGreaterThanOrEqual(15);
+    expect(t).toBeLessThanOrEqual(30);
     const earliest = strikes.filter(
       (s) => s.timestamp - session.startedAt <= t + 10,
     );
     for (const s of earliest) expect(distance(s)).toBeGreaterThan(30_000);
   });
 
-  it("turns Prepare about T+2:24 and Shelter about T+3:30", () => {
+  it("turns Prepare about T+2:04 and Shelter about T+3:10", () => {
     const prepare = first((s) => distance(s) < OUTER_CIRCLE_RADIUS);
     const shelter = first((s) => distance(s) < INNER_CIRCLE_RADIUS);
-    expect(prepare).toBeGreaterThanOrEqual(120);
-    expect(prepare).toBeLessThanOrEqual(160);
-    expect(shelter).toBeGreaterThanOrEqual(190);
-    expect(shelter).toBeLessThanOrEqual(230);
+    expect(prepare).toBeGreaterThanOrEqual(100);
+    expect(prepare).toBeLessThanOrEqual(140);
+    expect(shelter).toBeGreaterThanOrEqual(170);
+    expect(shelter).toBeLessThanOrEqual(210);
   });
 
   it("has a real storm overhead: dozens of strikes within 10 miles", () => {
