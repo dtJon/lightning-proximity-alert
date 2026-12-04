@@ -114,7 +114,7 @@ bundled. Restart with `npx expo start --clear` after changing one.
 | `EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS`     | `15`    | How often the app asks for strikes.                                                                                                                |
 | `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES`          | `30`    | The strike window around a picked facility.                                                                                                        |
 | `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES_BIG_VIEW` | `30`    | The strike window around you before a facility is picked.                                                                                          |
-| `EXPO_PUBLIC_ENABLE_LOGGING`                         | `false` | Logs the strike counts and status changes.                                                                                                         |
+| `EXPO_PUBLIC_ENABLE_LOGGING`                         | `false` | Logs the strike counts and countdown restarts.                                                                                                     |
 
 For example, to watch a whole storm quickly:
 
@@ -186,9 +186,7 @@ Lambda, which turned the vendor's terse format into clean strike records. Each r
 an ID built from its time and position, so a strike that showed up in two overlapping polls
 was stored only once. The records were bulk-loaded into **Amazon OpenSearch Service**.
 
-Strikes are only useful for about half an hour, so each 30-minute window got its own
-index, and an OpenSearch lifecycle policy deleted indexes after three hours. The cluster
-stayed small and fast without any cleanup jobs.
+Strikes are only useful for about half an hour, so each 30-minute window got its own index.
 
 We also prototyped a free alternative to the paid feed: NOAA's MRMS lightning products,
 such as cloud-to-ground strike density and the probability of lightning in the next 30
