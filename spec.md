@@ -110,14 +110,16 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 - **R20.** Below them: the glow bar for the status, with the countdown in it, then the status
   message in the status colour.
 - **R21.** The counts and the status always apply to the watched point (R1–R3), including the
-  user's own position before any facility is picked, even though no rings are drawn then (R24).
+  user's own position before any facility is picked (R24).
 
 ## 9. Map
 
-- **R22.** The first view is 300 mi across, centred on the user, with a red pin for the user.
-  Scrolling, zooming, pitch and rotation are off.
+- **R22.** The first view is centred on the user, with a red pin for the user. The original
+  opened 300 mi across; this app opens at the 46-mile facility view (as `square-layout-reference`
+  did) so the storm is easy to see. Scrolling, zooming, pitch and rotation are off.
 - **R23.** Picking a facility animates the map over 2 s to a 46-mile view centred on it.
-- **R24.** Rings are drawn only around a picked facility or strike (not around the user):
+- **R24.** Rings are drawn around the watched point: the picked facility or strike, or the user
+  until one is picked (the original drew none around the user):
   - inner, 10 mi: white 2-pt line, filled per R14;
   - outer, 20 mi: thin dashed dark line, no fill.
 - **R25.** Every held strike (far, mid, near) is a 12-pt marker. Its opacity fades with age:
@@ -126,7 +128,7 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
   (`strike_plot_20px-nearest.png`).
 - **R27.** Facility pins are coloured by follow mode: Always green, When Nearby blue, Off black.
 - **R28.** Map labels: "30 minutes of historical strikes" top right; a red "Demo Mode" tag top left
-  when `config.demoMode` is on. (Phase 3 asks about renaming the tag; it is user-facing text.)
+  when `config.demoMode` is on, with the speed when it is not 1× ("Demo Mode 2x"). (Phase 3 asks about renaming the tag; it is user-facing text.)
 - **R29.** The view is centred in the part of the map above the overlay, not behind it
   (`fitRegionAboveOverlay`, `src/shared/distance.ts`).
 
@@ -148,8 +150,10 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 - **R34.** Ask for foreground location permission. If denied, stop (see D7).
 - **R35.** Read the position, set the 300-mile first view, start polling around the user, load the
   facility list sorted by distance, then show the screen.
-- **R36.** The Select Facility popup is open when the screen first shows, over the overlay; tapping
-  above it or picking a facility closes it; the "Show Locations" bar opens it again.
+- **R36.** The Select Facility popup is open on start, over the overlay, while the sky is clear.
+  It closes by itself the first time the status turns Prepare or Shelter, to show the overlay
+  (the original never closed it by itself). The "Show Locations" bar opens it again; tapping above
+  it or picking a facility closes it.
 
 ## 12. Simulated storm (demo mode)
 
@@ -162,19 +166,27 @@ step without that branch's logic changes (see §14).
   long, stored as `[t, eastMetres, northMetres]` relative to the storm centre
   (`src/simulation/storm.json`, rebuilt from the CSV by `scripts/build-storm.js`).
 - **S2.** A session starts at the first query. Its origin is the queried point; virtual time
-  starts at the real start time and runs `config.simSpeed` (default 2) times faster.
-  `nowSeconds()` follows the virtual clock (`setClock`), so the window, expiry, countdown and
-  marker fading all run on it.
-- **S3.** Placement: 120 s of clear sky, then the 71-minute recording compressed into 1800 s; the
-  storm centre starts 45 km west of the origin and drifts 25 km east over the playback, so it
-  crosses the origin.
+  starts at the real start time and runs `config.simSpeed` times faster (default 3, shown in the
+  "Demo Mode 3x" tag; `EXPO_PUBLIC_SIM_SPEED=10` for quick testing). `nowSeconds()` follows the
+  virtual clock (`setClock`), so the window, expiry, countdown and marker fading all run on it.
+- **S3.** Placement: the recording (unchanged) compressed into 1800 virtual s; the storm centre
+  starts 45 km west of the origin and drifts 25 km east over the playback, so it crosses the
+  origin. The session starts 480 virtual s (8 storm-minutes) into the storm
+  (`START_SKIP_SECONDS`). The strikes before that are kept, in the past, so the first "last 30
+  minutes" query returns a storm already in progress to the west, all beyond 20 mi, as the server
+  would have for a storm that began before the app opened.
 - **S4.** The query is answered like the server: strikes with `now - secondsAgo <= timestamp <= now`
   within `distanceKm`, newest first, at most `size`.
-- **S5.** The session is saved in AsyncStorage and carried on after a reload. A new one starts when
-  the last has ended (lead-in + playback + 30 min + 60 s) or the query point is more than 50 km
-  from the origin.
-- **S6.** Expected timeline at 2×, around downtown Denver: All Clear → Prepare at about 6.2 real
-  minutes → Shelter at about 9.1 → All Clear at about 29.
+- **S5.** The session is kept in memory only. Each launch of the app (a cold start, such as
+  reopening it after swiping it away) is a new process and starts a fresh storm; resuming from the
+  background keeps the storm. A session saved by an earlier version is removed on the first query.
+  A new storm also starts when the last has ended (lead-in + playback + 30 min + 60 s) or the
+  query point is more than 50 km from the origin.
+- **S6.** The demo schedule, in real time (T+ minutes:seconds after the app starts) at the
+  default 3×, around downtown Denver: the storm is on the map at T+0:00 (history); Prepare about
+  T+0:45 (the facility list closes, R36); Shelter about T+2:43 with the countdown; All Clear about
+  T+16. At 2×: Prepare T+1:08, Shelter T+4:04, All Clear about T+24. Pinned by tests in
+  `src/simulation/__tests__/replay.test.ts`.
 - **S7.** In demo mode the user's position is downtown Denver (39.7392, -104.9903), but the
   location permission prompt still shows (plan item `p2-denver`).
 
@@ -214,12 +226,13 @@ That branch was a redesign. Its logic changes go against this spec and must not 
 - a 30-mile `WATCH_RADIUS_METERS` and a 66-mile view instead of the 46-mile facility view
   (breaks R7, R23);
 - the first view and first query at the facility size instead of 300 mi (breaks R22, R7);
-- rings around the user when nothing is picked (breaks R24; a Phase 3 question);
 - the square map with the facility list always shown, instead of the overlay and the popup
-  (breaks R36 and the original layout).
+  (the overlay and popup are the original layout; R36 only closes the popup when a storm arrives).
 
 Worth keeping from it:
 
+- rings around the user until a facility is picked (R24), so the overlay's numbers match what
+  the map shows;
 - the storm replay and virtual clock (§12): `replay.ts`, `session.ts`, `time.ts`, the `simSpeed`
   setting and the `search()` shim in `data.ts`;
 - **layout help:** measuring the screen and computing sizes in a pure, tested function

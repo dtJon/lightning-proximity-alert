@@ -10,6 +10,9 @@ import {
   getDistanceInMeters,
 } from "../shared";
 import { DENVER_VENUES } from "./venues";
+import { ensureSession, sessionStrikes } from "../simulation/session";
+import { searchStrikes } from "../simulation/replay";
+import { nowSeconds } from "../shared/time";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const QUERY_STRIKES_LIMIT = 200;
@@ -131,14 +134,17 @@ export const searchLocations = async ({
 };
 
 /**
- * Answers the same "<index>/<query>" search paths the retired AWS search API served.
- * Replaced by the simulated storm in the next step; returns no results until then.
+ * Answers the "strikes/distance" search the retired AWS search API served,
+ * from the simulated storm replayed around the session origin.
  */
 const search = async <T>(
-  _path: string,
-  _queryStringParams?: IKeyValue,
+  path: string,
+  queryStringParams: IKeyValue,
 ): Promise<T[]> => {
-  return [];
+  if (path !== "strikes/distance") return [];
+  const query = queryStringParams as unknown as ISearchStrikesQuery;
+  await ensureSession(query);
+  return searchStrikes(sessionStrikes(), query, nowSeconds()) as T[];
 };
 
 interface IKeyValue {

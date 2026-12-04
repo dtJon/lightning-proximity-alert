@@ -28,6 +28,7 @@ import {
 } from "../api/index";
 
 import * as config from "../config";
+import { isStormNear } from "../rules/status";
 
 import LocationContext from "../context/location";
 
@@ -36,7 +37,10 @@ export default function App() {
   const [, setErrorMsg] = useState<string>("");
   const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
+  // The facility list shows while the sky is clear and closes by itself the
+  // first time a storm comes within 20 miles, to show the status overlay.
   const [isShow, setIsShow] = useState<boolean>(true);
+  const closedForStorm = useRef<boolean>(false);
   const historicalStrikesMinutes = useRef<number>(
     config.minutesOfHistoricalStrikesBigView,
   );
@@ -53,7 +57,15 @@ export default function App() {
     getOrCreateDevice,
     targetLocation,
     setTargetLocation,
+    safetyStatus,
   } = useContext(LocationContext);
+
+  useEffect(() => {
+    if (!closedForStorm.current && isStormNear(safetyStatus)) {
+      closedForStorm.current = true;
+      setIsShow(false);
+    }
+  }, [safetyStatus]);
 
   const userLocation = useRef<ICoords | undefined>(undefined);
 
@@ -227,7 +239,9 @@ export default function App() {
 
       // Get users current location
       const currentPosition = await Location.getCurrentPositionAsync({});
-      let coords = toLatLon(currentPosition.coords);
+      let coords = config.demoMode
+        ? { ...config.demoPosition }
+        : toLatLon(currentPosition.coords);
 
       if (coords) {
         console.log(
@@ -235,7 +249,10 @@ export default function App() {
           coords,
         );
         userLocation.current = coords;
-        setInitialRegion(createRegion(coords, INITIAL_DIAMETER_IN_METERS));
+        // Open at the facility zoom so the storm around you is easy to see
+        // (the original opened 300 miles across). The search still covers
+        // INITIAL_DIAMETER_IN_METERS.
+        setInitialRegion(createRegion(coords, BOUNDING_WIDTH_METERS));
         watchStrikes();
       }
 

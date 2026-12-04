@@ -19,9 +19,12 @@ import {
 } from "../api/index";
 import { nowSeconds } from "../shared/time";
 import * as config from "../config";
-
-const COUNTDOWN_DURATION_MINUTES = 30;
-const COUNTDOWN_DURATION_SECONDS = COUNTDOWN_DURATION_MINUTES * 60;
+import {
+  COUNTDOWN_DURATION_SECONDS,
+  countdownSecondsLeft,
+  formatCountdown,
+  statusFor,
+} from "../rules/status";
 
 const log = (...args: any[]) => {
   if (!config.enableLogging) {
@@ -96,31 +99,27 @@ const Provider = ({ children }: any) => {
 
   const [countdownText, setCountdownText] = useState<string>("");
 
-  const formatTime = (timeInSeconds: any) => {
-    const minutes = Math.floor(timeInSeconds / 60);
-    const seconds = timeInSeconds % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds
-      .toString()
-      .padStart(2, "0")}`;
-  };
-
   const restartCountdown = (lastTimestamp: number) => {
     log("Restarting Countdown");
-    const now = nowSeconds();
     clearCountdownTimer();
-    countdownSeconds.current =
-      COUNTDOWN_DURATION_SECONDS - (now - lastTimestamp);
-
-    setCountdownText(formatTime(countdownSeconds.current));
+    // Recomputed from the clock on every tick, so it stays right when timers
+    // run late and when the simulated storm runs faster than real time.
+    const remaining = () => countdownSecondsLeft(nowSeconds(), lastTimestamp);
+    countdownSeconds.current = remaining();
+    setCountdownText(formatCountdown(countdownSeconds.current));
     countdownTimer.current = setInterval(() => {
-      setCountdownText(formatTime(countdownSeconds.current));
-      countdownSeconds.current--;
-      if (countdownSeconds.current < 0) {
+      countdownSeconds.current = remaining();
+      if (countdownSeconds.current <= 0) {
         clearInterval(countdownTimer.current);
-
-        setDistanceRefsAndStates(null, lastTimestamp - 1);
         setCountdownText("");
+        // The latest near strike is now 30 minutes old: expire it and the rest.
+        setDistanceRefsAndStates(
+          null,
+          nowSeconds() - COUNTDOWN_DURATION_SECONDS,
+        );
+        return;
       }
+      setCountdownText(formatCountdown(countdownSeconds.current));
     }, 1000);
   };
 
@@ -230,28 +229,15 @@ const Provider = ({ children }: any) => {
 
   const setSafetyStatusByStrikes = (strikes: INearMidFar) => {
     log("Strikes", _getNearMidFarLogObject(strikes));
-    if (strikes.near.length > 0) {
+    const status = statusFor(strikes);
+    if (status === SafetyStatus.SHELTER_IMMEDIATELY) {
       const { timestamp: lastNearStrikeTimestamp, id } = strikes.near.sort(
         (a, b) => b.timestamp - a.timestamp,
       )[0];
-
-      if (id != lastNearStrikeId.current) {
-        lastNearStrikeId.current = id;
-      }
-
-      const now = nowSeconds();
-      log({
-        now,
-        lastNearStrikeTimestamp,
-        diff: now - lastNearStrikeTimestamp,
-      });
-      setSafetyStatus(SafetyStatus.SHELTER_IMMEDIATELY);
+      lastNearStrikeId.current = id;
       restartCountdown(lastNearStrikeTimestamp);
-    } else if (strikes.mid.length > 0) {
-      setSafetyStatus(SafetyStatus.PREPARE_TO_SHELTER);
-    } else if (strikes.mid.length == 0 && strikes.near.length == 0) {
-      setSafetyStatus(SafetyStatus.ALL_CLEAR);
     }
+    setSafetyStatus(status);
   };
 
   const setStrikeStates = ({ near, mid, far }: INearMidFar) => {

@@ -82,6 +82,10 @@ export const Map = ({
     );
   }
 
+  // Rings go around the picked facility, or around you until one is picked:
+  // the status and counts are always for that point.
+  const ringCentre = currentLocation?.point ?? userLocation;
+
   const getOpacityByAge = (timestamp: number): number => {
     const now = nowSeconds();
     const age = now - timestamp;
@@ -196,11 +200,11 @@ export const Map = ({
           {midStrikes ? midStrikes.map(mapFlashMarkers) : null}
           {nearStrikes ? nearStrikes.map(mapFlashMarkers) : null}
 
-          {currentLocation
+          {ringCentre
             ? [
                 <Circle
                   key={"INNER_CIRCLE"}
-                  center={toLatitudeLongitude(currentLocation.point)}
+                  center={toLatitudeLongitude(ringCentre)}
                   radius={INNER_CIRCLE_RADIUS}
                   strokeWidth={2}
                   strokeColor={"white"}
@@ -208,7 +212,7 @@ export const Map = ({
                 />,
                 <Circle
                   key={"OUTER_CIRCLE"}
-                  center={toLatitudeLongitude(currentLocation.point)}
+                  center={toLatitudeLongitude(ringCentre)}
                   radius={OUTER_CIRCLE_RADIUS}
                   strokeWidth={1}
                   strokeColor="#00000090"
@@ -221,7 +225,11 @@ export const Map = ({
           {historicalStrikesMinutes} minutes of historical strikes
         </Text>
         {config.demoMode ? (
-          <Text style={styles.mapHeaderInfoL}>Demo Mode</Text>
+          <Text style={styles.mapHeaderInfoL}>
+            {config.simSpeed === 1
+              ? "Demo Mode"
+              : `Demo Mode ${config.simSpeed}x`}
+          </Text>
         ) : null}
       </View>
     </View>
