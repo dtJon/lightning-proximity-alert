@@ -110,7 +110,7 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 - **R20.** Below them: the glow bar for the status, with the countdown in it, then the status
   message in the status colour.
 - **R21.** The counts and the status always apply to the watched point (R1–R3), including the
-  user's own position before any facility is picked, even though no rings are drawn then (R24).
+  user's own position before any facility is picked (R24).
 
 ## 9. Map
 
@@ -118,7 +118,8 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
   opened 300 mi across; this app opens at the 46-mile facility view (as `square-layout-reference`
   did) so the storm is easy to see. Scrolling, zooming, pitch and rotation are off.
 - **R23.** Picking a facility animates the map over 2 s to a 46-mile view centred on it.
-- **R24.** Rings are drawn only around a picked facility or strike (not around the user):
+- **R24.** Rings are drawn around the watched point: the picked facility or strike, or the user
+  until one is picked (the original drew none around the user):
   - inner, 10 mi: white 2-pt line, filled per R14;
   - outer, 20 mi: thin dashed dark line, no fill.
 - **R25.** Every held strike (far, mid, near) is a 12-pt marker. Its opacity fades with age:
@@ -149,8 +150,9 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 - **R34.** Ask for foreground location permission. If denied, stop (see D7).
 - **R35.** Read the position, set the 300-mile first view, start polling around the user, load the
   facility list sorted by distance, then show the screen.
-- **R36.** The Select Facility popup is open when the screen first shows, over the overlay; tapping
-  above it or picking a facility closes it; the "Show Locations" bar opens it again.
+- **R36.** The Select Facility popup starts closed so the overlay shows (the original opened it
+  over the overlay); the "Show Locations" bar opens it; tapping above it or picking a facility
+  closes it.
 
 ## 12. Simulated storm (demo mode)
 
@@ -215,12 +217,13 @@ That branch was a redesign. Its logic changes go against this spec and must not 
 - a 30-mile `WATCH_RADIUS_METERS` and a 66-mile view instead of the 46-mile facility view
   (breaks R7, R23);
 - the first view and first query at the facility size instead of 300 mi (breaks R22, R7);
-- rings around the user when nothing is picked (breaks R24; a Phase 3 question);
 - the square map with the facility list always shown, instead of the overlay and the popup
-  (breaks R36 and the original layout).
+  (the overlay and popup are the original layout; R36 only starts the popup closed).
 
 Worth keeping from it:
 
+- rings around the user until a facility is picked (R24), so the overlay's numbers match what
+  the map shows;
 - the storm replay and virtual clock (§12): `replay.ts`, `session.ts`, `time.ts`, the `simSpeed`
   setting and the `search()` shim in `data.ts`;
 - **layout help:** measuring the screen and computing sizes in a pure, tested function

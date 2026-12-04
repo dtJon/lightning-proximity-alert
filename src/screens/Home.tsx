@@ -36,7 +36,8 @@ export default function App() {
   const [, setErrorMsg] = useState<string>("");
   const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
-  const [isShow, setIsShow] = useState<boolean>(true);
+  // Closed at start so the status overlay shows; "Show Locations" opens it.
+  const [isShow, setIsShow] = useState<boolean>(false);
   const historicalStrikesMinutes = useRef<number>(
     config.minutesOfHistoricalStrikesBigView,
   );
