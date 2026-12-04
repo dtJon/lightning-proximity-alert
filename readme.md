@@ -1,18 +1,72 @@
 # Lightning Proximity Alert
 
-A React Native (Expo) app that warns you when lightning is getting close. It plots
-cloud-to-ground strikes on a map around you or a followed venue and switches between
-**All Clear**, **Prepare to Shelter** (strikes within 20 miles) and **Shelter Immediately**
-(strikes within 10 miles). It then counts down the standard 30 minutes after the last nearby
-strike before it gives the all-clear.
+**Lightning Proximity Alert** tells the people running an outdoor venue when lightning is getting
+close enough to clear the field, and when it is safe to go back out.
 
-The app was originally built against a live AWS backend fed by a commercial lightning
-data feed and tested through TestFlight. This version runs with **no backend at all**: it
-replays a real recorded thunderstorm over downtown Denver, so it can be run in Expo Go
-anywhere, any day.
+Stadiums, golf courses, parks and sports fields commonly follow a simple safety rule: when lightning
+strikes within about 10 miles, everyone takes shelter, and play only resumes once 30 minutes have
+passed without another strike that close. In practice someone has to watch a radar app, judge
+distances by eye and keep the 30 minutes on a stopwatch, restarting it with every new strike.
+This app does that for them. It plots cloud-to-ground strikes on a map around the venue (or
+around you), counts the strikes within 10 and 20 miles over the last 30 minutes, and shows one
+clear status:
 
-The app's rules (distance bands, statuses, the countdown, the map, the storm replay and the
-known defects of the original) are written up in [`spec.md`](spec.md).
+- **All Clear** (green): nothing within 20 miles.
+- **Prepare to Shelter** (yellow): strikes within 20 miles.
+- **Shelter Immediately** (red): a strike within 10 miles, with a 30:00 countdown that restarts
+  with every new strike that close. When it reaches zero, the status goes back to All Clear.
+
+The app was originally built against a live AWS backend fed by a commercial lightning data feed
+and tested through TestFlight. This version runs with **no backend at all**: it
+replays a real recorded thunderstorm over downtown Denver, so anyone can run it, any day,
+whatever the weather.
+
+## See it
+
+_[Insert recording here: the storm moving in from the west, Prepare to Shelter, Shelter
+Immediately with the countdown, and back to All Clear.]_
+
+## Try it
+
+**On your own phone, with Expo Go (no install from a store):**
+
+_[Insert expo.dev link here.]_ Since May 2026, Expo Go only opens published projects owned by your
+own Expo account or by an Expo organization you belong to
+([Expo changelog](https://expo.dev/changelog/expo-go-loading-changes-may-2026)), so to use the
+link, ask to be added to the project's Expo organization, then open it in Expo Go signed in to
+that account.
+
+**From the source**, on a phone or a simulator: see [Running it](#running-it) below.
+
+The app's rules (distance bands, statuses, the countdown, the map, the storm replay and the known
+defects of the original) are written up in [`spec.md`](spec.md).
+
+## How it works, end to end
+
+**The original system** had three parts:
+
+1. **A lightning data pipeline on AWS.** A poller continually pulled new strikes from a commercial
+   lightning feed into Amazon S3; Lambdas cleaned and de-duplicated them and loaded them
+   into Amazon OpenSearch, in 30-minute indexes that expired on their own.
+2. **APIs.** A search API (API Gateway and a Lambda) answered "strikes within this distance in
+   the last N seconds" and "venues near here". A second API kept devices, venues and follow
+   settings in DynamoDB.
+3. **The app** (React Native with Expo). Every 15 seconds it asked the search API for the last 30
+   minutes of strikes around the selected venue or the phone's position, sorted them into the 10-
+   and 20-mile bands on the phone, and set the status and countdown. Staff could follow venues
+   (always, or only when nearby), and the app registered the phone for push notifications.
+
+The details of the backend are in
+[The original production backend](#the-original-production-backend-retired) below.
+
+**This version** keeps the app and replaces parts 1 and 2:
+
+- The app's screens and status rules are the original ones, upgraded to Expo SDK 58.
+- The strike search is answered on the phone by a replay of a recorded storm, through the same
+  request the app made to the search API, so nothing above the data layer changed. See
+  [How the simulated storm works](#how-the-simulated-storm-works).
+- The venues are eight outdoor venues around Denver, built in; follows are kept on the phone.
+  Push notifications and geofencing were removed.
 
 ## Running it
 
