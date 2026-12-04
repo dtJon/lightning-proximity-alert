@@ -177,9 +177,11 @@ step without that branch's logic changes (see §14).
   would have for a storm that began before the app opened.
 - **S4.** The query is answered like the server: strikes with `now - secondsAgo <= timestamp <= now`
   within `distanceKm`, newest first, at most `size`.
-- **S5.** The session is saved in AsyncStorage and carried on after a reload. A new one starts when
-  the last has ended (lead-in + playback + 30 min + 60 s) or the query point is more than 50 km
-  from the origin.
+- **S5.** The session is kept in memory only. Each launch of the app (a cold start, such as
+  reopening it after swiping it away) is a new process and starts a fresh storm; resuming from the
+  background keeps the storm. A session saved by an earlier version is removed on the first query.
+  A new storm also starts when the last has ended (lead-in + playback + 30 min + 60 s) or the
+  query point is more than 50 km from the origin.
 - **S6.** The demo schedule, in real time (T+ minutes:seconds after the app starts) at the
   default 3×, around downtown Denver: the storm is on the map at T+0:00 (history); Prepare about
   T+0:45 (the facility list closes, R36); Shelter about T+2:43 with the countdown; All Clear about

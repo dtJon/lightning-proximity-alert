@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   MOVE_RESET_METRES,
+  OLD_STORAGE_KEY,
   ensureSession,
   replay,
   resetSession,
@@ -54,12 +55,22 @@ describe("the storm session", () => {
     expect(again).toBe(first);
   });
 
-  it("carries on a saved session after a reload", async () => {
-    const first = await ensureSession(DENVER);
-    resetSession();
+  it("starts a fresh storm after a restart", async () => {
+    await ensureSession(DENVER);
+    resetSession(); // the app was killed: memory is gone
     setRealTime(START + 30);
     const again = await ensureSession(DENVER);
-    expect(again).toEqual(first);
+    expect(again.startedAt).toBe(START + 30);
+  });
+
+  it("ignores and removes a session saved by an earlier version", async () => {
+    await AsyncStorage.setItem(
+      OLD_STORAGE_KEY,
+      JSON.stringify({ id: "old", startedAt: START - 100, origin: DENVER }),
+    );
+    const s = await ensureSession(DENVER);
+    expect(s.startedAt).toBe(START);
+    expect(await AsyncStorage.getItem(OLD_STORAGE_KEY)).toBeNull();
   });
 
   it("starts again once the storm and countdown are over", async () => {
