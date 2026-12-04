@@ -1,0 +1,28 @@
+node_modules/
+.expo/
+dist/
+ios/
+android/
+npm-debug.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+.ruby-version
+.venv
+.env*
+/venv
+
+# macOS
+.DS_Store
+
+yarn-error.log
+#ios/.xcode.env.local
+#ios/Pods
+
+# Temporary files created by Metro to check the health of the file watcher
+.metro-health-check*
+
