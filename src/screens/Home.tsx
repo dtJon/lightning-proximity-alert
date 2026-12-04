@@ -237,7 +237,10 @@ export default function App() {
           coords,
         );
         userLocation.current = coords;
-        setInitialRegion(createRegion(coords, INITIAL_DIAMETER_IN_METERS));
+        // Open at the facility zoom so the storm around you is easy to see
+        // (the original opened 300 miles across). The search still covers
+        // INITIAL_DIAMETER_IN_METERS.
+        setInitialRegion(createRegion(coords, BOUNDING_WIDTH_METERS));
         watchStrikes();
       }
 

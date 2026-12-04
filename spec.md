@@ -114,8 +114,9 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 
 ## 9. Map
 
-- **R22.** The first view is 300 mi across, centred on the user, with a red pin for the user.
-  Scrolling, zooming, pitch and rotation are off.
+- **R22.** The first view is centred on the user, with a red pin for the user. The original
+  opened 300 mi across; this app opens at the 46-mile facility view (as `square-layout-reference`
+  did) so the storm is easy to see. Scrolling, zooming, pitch and rotation are off.
 - **R23.** Picking a facility animates the map over 2 s to a 46-mile view centred on it.
 - **R24.** Rings are drawn only around a picked facility or strike (not around the user):
   - inner, 10 mi: white 2-pt line, filled per R14;
