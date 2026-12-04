@@ -10,7 +10,6 @@ import {
   searchLocations,
   searchStrikesByCoordinates,
   BOUNDING_WIDTH_METERS,
-  MILE_IN_METERS,
   createRegion,
   getDistanceInMeters,
   IRegion,
@@ -36,7 +35,7 @@ export default function App() {
     return { width, height };
   });
   const historicalStrikesMinutes = useRef<number>(
-    config.minutesOfHistoricalStrikesBigView,
+    config.minutesOfHistoricalStrikes,
   );
 
   const [initialRegion, setInitialRegion] = useState<IRegion>();
@@ -54,8 +53,6 @@ export default function App() {
   } = useContext(LocationContext);
 
   const userLocation = useRef<ICoords | undefined>(undefined);
-
-  const INITIAL_DIAMETER_IN_METERS = MILE_IN_METERS * 300;
 
   const [appState, setAppState] = useState<string | null>(null);
 
@@ -201,8 +198,8 @@ export default function App() {
     if (!currentLocation && userLocation.current) {
       getStrikes(
         userLocation.current,
-        config.minutesOfHistoricalStrikesBigView,
-        INITIAL_DIAMETER_IN_METERS,
+        config.minutesOfHistoricalStrikes,
+        BOUNDING_WIDTH_METERS,
       );
     } else if (currentLocation) {
       getStrikes(
@@ -233,7 +230,7 @@ export default function App() {
           coords,
         );
         userLocation.current = coords;
-        setInitialRegion(createRegion(coords, INITIAL_DIAMETER_IN_METERS));
+        setInitialRegion(createRegion(coords, BOUNDING_WIDTH_METERS));
         watchStrikes();
       }
 

@@ -76,6 +76,9 @@ export const Map = ({
     );
   }
 
+  // The rings, status and countdown are around the selected facility, or you.
+  const ringCentre = currentLocation?.point ?? userLocation;
+
   const getOpacityByAge = (timestamp: number): number => {
     const now = nowSeconds();
     const age = now - timestamp;
@@ -190,11 +193,11 @@ export const Map = ({
           {midStrikes ? midStrikes.map(mapFlashMarkers) : null}
           {nearStrikes ? nearStrikes.map(mapFlashMarkers) : null}
 
-          {currentLocation
+          {ringCentre
             ? [
                 <Circle
                   key={"INNER_CIRCLE"}
-                  center={toLatitudeLongitude(currentLocation.point)}
+                  center={toLatitudeLongitude(ringCentre)}
                   radius={INNER_CIRCLE_RADIUS}
                   strokeWidth={2}
                   strokeColor={"white"}
@@ -202,7 +205,7 @@ export const Map = ({
                 />,
                 <Circle
                   key={"OUTER_CIRCLE"}
-                  center={toLatitudeLongitude(currentLocation.point)}
+                  center={toLatitudeLongitude(ringCentre)}
                   radius={OUTER_CIRCLE_RADIUS}
                   strokeWidth={1}
                   strokeColor="#00000090"

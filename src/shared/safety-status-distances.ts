@@ -11,7 +11,11 @@ export const OUTER_CIRCLE_RADIUS = TWENTY_MILES_IN_METERS;
 export const MILE_IN_METERS = 1609;
 export const OUTER_CIRCLE_DIAMETER = OUTER_CIRCLE_RADIUS * 2;
 
-export const BOUNDING_WIDTH_METERS = OUTER_CIRCLE_RADIUS * 2 * 1.15; // 15% padding
+/** Strikes this far away are worth watching; the map shows this radius. */
+export const WATCH_RADIUS_METERS = THIRTY_MILES_IN_METERS;
+
+/** Width of the map: the watch radius on each side plus 10% padding. */
+export const BOUNDING_WIDTH_METERS = WATCH_RADIUS_METERS * 2 * 1.1;
 
 export const NEAR_LABEL_TEXT = "10 Miles";
 export const MID_LABEL_TEXT = "20 Miles";
