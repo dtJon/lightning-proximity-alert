@@ -106,21 +106,26 @@ const Provider = ({ children }: any) => {
 
   const restartCountdown = (lastTimestamp: number) => {
     log("Restarting Countdown");
-    const now = nowSeconds();
     clearCountdownTimer();
-    countdownSeconds.current =
-      COUNTDOWN_DURATION_SECONDS - (now - lastTimestamp);
-
-    setCountdownText(formatTime(countdownSeconds.current));
+    // Recomputed from the clock on every tick, so it stays right when timers
+    // run late and when the simulated storm runs faster than real time.
+    const remaining = () =>
+      COUNTDOWN_DURATION_SECONDS - (nowSeconds() - lastTimestamp);
+    countdownSeconds.current = remaining();
+    setCountdownText(formatTime(Math.max(0, countdownSeconds.current)));
     countdownTimer.current = setInterval(() => {
-      setCountdownText(formatTime(countdownSeconds.current));
-      countdownSeconds.current--;
-      if (countdownSeconds.current < 0) {
+      countdownSeconds.current = remaining();
+      if (countdownSeconds.current <= 0) {
         clearInterval(countdownTimer.current);
-
-        setDistanceRefsAndStates(null, lastTimestamp - 1);
         setCountdownText("");
+        // The latest near strike is now 30 minutes old: expire it and the rest.
+        setDistanceRefsAndStates(
+          null,
+          nowSeconds() - COUNTDOWN_DURATION_SECONDS,
+        );
+        return;
       }
+      setCountdownText(formatTime(countdownSeconds.current));
     }, 1000);
   };
 

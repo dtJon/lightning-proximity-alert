@@ -227,7 +227,9 @@ export default function App() {
 
       // Get users current location
       const currentPosition = await Location.getCurrentPositionAsync({});
-      let coords = toLatLon(currentPosition.coords);
+      let coords = config.demoMode
+        ? { ...config.demoPosition }
+        : toLatLon(currentPosition.coords);
 
       if (coords) {
         console.log(
