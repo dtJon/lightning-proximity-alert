@@ -225,7 +225,11 @@ export const Map = ({
           {historicalStrikesMinutes} minutes of historical strikes
         </Text>
         {config.demoMode ? (
-          <Text style={styles.mapHeaderInfoL}>Demo Mode</Text>
+          <Text style={styles.mapHeaderInfoL}>
+            {config.simSpeed === 1
+              ? "Demo Mode"
+              : `Demo Mode ${config.simSpeed}x`}
+          </Text>
         ) : null}
       </View>
     </View>

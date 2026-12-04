@@ -128,7 +128,7 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
   (`strike_plot_20px-nearest.png`).
 - **R27.** Facility pins are coloured by follow mode: Always green, When Nearby blue, Off black.
 - **R28.** Map labels: "30 minutes of historical strikes" top right; a red "Demo Mode" tag top left
-  when `config.demoMode` is on. (Phase 3 asks about renaming the tag; it is user-facing text.)
+  when `config.demoMode` is on, with the speed when it is not 1× ("Demo Mode 2x"). (Phase 3 asks about renaming the tag; it is user-facing text.)
 - **R29.** The view is centred in the part of the map above the overlay, not behind it
   (`fitRegionAboveOverlay`, `src/shared/distance.ts`).
 

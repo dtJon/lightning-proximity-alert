@@ -14,5 +14,7 @@ describe("App smoke test", () => {
     );
     expect(screen.getByTestId("MapView")).toBeTruthy();
     expect(screen.getByText(/minutes of historical strikes/)).toBeTruthy();
+    // Demo mode is on by default, at 2x.
+    expect(screen.getByText("Demo Mode 2x")).toBeTruthy();
   });
 });
