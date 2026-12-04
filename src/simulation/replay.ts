@@ -11,13 +11,19 @@ const storm: {
 } = require("./storm.json");
 
 /** Virtual seconds of clear sky before the first strike. */
-export const LEAD_IN_SECONDS = 120;
+/*
+ * Tuned so a viewer at 1x sees, in real time: the first strikes at the west
+ * edge of the map at T+0:48, Prepare at T+2:24, Shelter at T+3:30, the last
+ * strike within 10 miles about T+5:07, and All Clear 30 minutes after that.
+ * The storm starts nearer and moves faster than a real one so the wait is short.
+ */
+export const LEAD_IN_SECONDS = 30;
 /** The 71-minute recording is compressed into this many virtual seconds. */
-export const PLAYBACK_SECONDS = 1800;
+export const PLAYBACK_SECONDS = 400;
 /** Where the storm's centre starts, relative to you: this far west. */
-export const START_EAST_METRES = -45_000;
+export const START_EAST_METRES = -50_000;
 /** How far the storm drifts east over the playback, so it crosses you. */
-export const DRIFT_EAST_METRES = 25_000;
+export const DRIFT_EAST_METRES = 70_000;
 /** The status window and the all-clear countdown. */
 export const ALL_CLEAR_SECONDS = 30 * 60;
 /** A session lasts until the storm has passed and the countdown has run out. */

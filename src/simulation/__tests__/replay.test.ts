@@ -7,6 +7,7 @@ import {
   searchStrikes,
 } from "../replay";
 import {
+  IStrike,
   INNER_CIRCLE_RADIUS,
   OUTER_CIRCLE_RADIUS,
   getDistanceInMeters,
@@ -79,5 +80,38 @@ describe("the storm over a session", () => {
     }
     expect(seen.slice(0, 3)).toEqual(["clear", "prepare", "shelter"]);
     expect(seen[seen.length - 1]).toBe("clear");
+  });
+});
+
+describe("the demo schedule, in real time at 1x", () => {
+  // Seconds after the session starts when each band first gets a strike.
+  const first = (within: (s: IStrike) => boolean) =>
+    Math.min(...strikes.filter(within).map((s) => s.timestamp)) -
+    session.startedAt;
+  const distance = (s: IStrike) => getDistanceInMeters(DENVER, s.point);
+  const EDGE = 37_000; // half the width of the 46-mile map
+
+  it("shows the first strikes at the west edge of the map about T+0:48", () => {
+    const t = first((s) => distance(s) < EDGE);
+    expect(t).toBeGreaterThanOrEqual(40);
+    expect(t).toBeLessThanOrEqual(60);
+    const earliest = strikes.filter(
+      (s) => s.timestamp - session.startedAt <= t + 10,
+    );
+    for (const s of earliest) expect(distance(s)).toBeGreaterThan(30_000);
+  });
+
+  it("turns Prepare about T+2:24 and Shelter about T+3:30", () => {
+    const prepare = first((s) => distance(s) < OUTER_CIRCLE_RADIUS);
+    const shelter = first((s) => distance(s) < INNER_CIRCLE_RADIUS);
+    expect(prepare).toBeGreaterThanOrEqual(120);
+    expect(prepare).toBeLessThanOrEqual(160);
+    expect(shelter).toBeGreaterThanOrEqual(190);
+    expect(shelter).toBeLessThanOrEqual(230);
+  });
+
+  it("has a real storm overhead: dozens of strikes within 10 miles", () => {
+    const near = strikes.filter((s) => distance(s) < INNER_CIRCLE_RADIUS);
+    expect(near.length).toBeGreaterThanOrEqual(30);
   });
 });
