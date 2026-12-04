@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  Dimensions,
   Image,
 } from "react-native";
 

@@ -29,7 +29,6 @@ import {
 } from "../api/index";
 
 import * as config from "../config";
-import { CONTROL_PANEL_HEIGHT } from "../components/layout";
 
 import LocationContext from "../context/location";
 
@@ -353,7 +352,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  mapPadding: { top: 0, left: 0, right: 0, bottom: CONTROL_PANEL_HEIGHT },
   showLocations: {
     width: "100%",
     height: 30,
