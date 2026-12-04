@@ -18,7 +18,7 @@ import {
   Statuses,
 } from "../api/index";
 import { nowSeconds } from "../shared/time";
-import * as config from "../../app.config";
+import * as config from "../config";
 
 const COUNTDOWN_DURATION_MINUTES = 30;
 const COUNTDOWN_DURATION_SECONDS = COUNTDOWN_DURATION_MINUTES * 60;
@@ -63,8 +63,8 @@ export type LocationContextType = {
 const LocationContext = createContext<LocationContextType>(null!);
 
 const Provider = ({ children }: any) => {
-  const demoFlashTimer = useRef<NodeJS.Timer>();
-  const countdownTimer = useRef<NodeJS.Timer>();
+  const demoFlashTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const countdownTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const countdownSeconds = useRef<number>(0);
   const doResetStrikes = useRef<boolean>(true);
 

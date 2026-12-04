@@ -15,7 +15,7 @@ import {
   BOUNDING_WIDTH_METERS,
 } from "../../api/index";
 
-import * as config from "../../../app.config";
+import * as config from "../../config";
 
 import LocationContext from "../../context/location";
 

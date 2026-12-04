@@ -5,7 +5,7 @@ import {
   Text,
   StyleSheet,
   Dimensions,
-  ImageBackground,
+  Image,
 } from "react-native";
 
 import LocationContext from "../../context/location";
@@ -38,14 +38,15 @@ const ControlButtons = () => {
             </Text>
           </TouchableOpacity>
         </View>
-        <ImageBackground
-          source={statusConfig.glowBar.uri}
-          style={[{ flex: 2 }, styles.safetyStatusBackground]}
-        >
+        <View style={[{ flex: 2 }, styles.safetyStatusBackground]}>
+          <Image
+            source={statusConfig.glowBar.uri}
+            style={StyleSheet.absoluteFill}
+          />
           <View style={styles.countdownContainer}>
             <Text style={[styles.timerText]}>{countdownText}</Text>
           </View>
-        </ImageBackground>
+        </View>
       </View>
       <View style={[{ flex: 0.5 }, styles.messageTextContainer]}>
         <Text style={[styles.messageText, statusConfig.style]}>

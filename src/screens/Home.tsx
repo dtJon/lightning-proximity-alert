@@ -23,23 +23,20 @@ import {
   IRegion,
   toLatLon,
   ICoords,
-  IDevice,
   getLocationFollows,
   nowSeconds,
   createDemoStrikes,
 } from "../api/index";
 
-import * as config from "../../app.config";
+import * as config from "../config";
 
 import LocationContext from "../context/location";
 
-import { registerForPushNotificationsAsync } from "../api/notifications";
-import * as Notifications from "expo-notifications";
 
 export default function App() {
   const [loading, setloading] = useState<boolean>(true);
   const [, setErrorMsg] = useState<string>("");
-  const refreshApiTimer = useRef<NodeJS.Timer[]>([]);
+  const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
   const [isShow, setIsShow] = useState<boolean>(true);
   const historicalStrikesMinutes = useRef<number>(
@@ -49,13 +46,6 @@ export default function App() {
   const [initialRegion, setInitialRegion] = useState<IRegion>();
   const [showsUserLocation, setShowsUserLocation] = useState<boolean>(true);
 
-  const [expoPushToken, setExpoPushToken] = useState<
-    Notifications.ExpoPushToken | undefined
-  >();
-  const [notification, setNotification] =
-    useState<Notifications.Notification>();
-  const notificationListener = useRef<Notifications.Subscription>();
-  const responseListener = useRef<Notifications.Subscription>();
 
   // Context data
   const {
@@ -68,7 +58,7 @@ export default function App() {
     setTargetLocation,
   } = useContext(LocationContext);
 
-  const userLocation = useRef<ICoords>();
+  const userLocation = useRef<ICoords | undefined>(undefined);
 
   const INITIAL_DIAMETER_IN_METERS = MILE_IN_METERS * 300;
 
@@ -121,13 +111,11 @@ export default function App() {
 
       initializeLocation();
 
-      getOrCreateDevice().then((device) => {
-        initializeDeviceNotifications(device);
-      });
+      getOrCreateDevice().then(loadLocationFollows);
 
       // The event is not triggered on cold start since the change has already taken place
       // therefore we need to call it manually.
-      onAppStateChange(AppState.currentState);
+      onAppStateChange(AppState.currentState ?? "active");
     }
 
     return listener.remove;
@@ -183,14 +171,7 @@ export default function App() {
         ...location,
       });
 
-      console.log(
-        "strikes",
-        strikes.length,
-        config.demoMode,
-        currentLocation!!,
-        currentLocation?.name,
-        process.env
-      );
+      console.log("strikes", strikes.length, currentLocation?.name);
       if (strikes.length) {
         // Keep getting strikes since the last result until there are no results.
         lastTimestamp.current = strikes[strikes.length - 1].timestamp;
@@ -287,38 +268,9 @@ export default function App() {
     stopApiTimers();
   }, []);
 
-  const initializeDeviceNotifications = async (device: IDevice) => {
+  const loadLocationFollows = async () => {
     const locationFollows = await getLocationFollows();
     setLocationFollows(locationFollows);
-
-    return;
-    const token = await registerForPushNotificationsAsync();
-    console.log("expoPushToken", token, "deviceId", device.id);
-    setExpoPushToken(token);
-
-    notificationListener.current =
-      Notifications.addNotificationReceivedListener((notification) => {
-        console.log(
-          "Notification Received",
-          JSON.stringify(notification, null, 2)
-        );
-        setNotification(notification);
-      });
-
-    responseListener.current =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        console.log("Notification Response Received", response);
-      });
-
-    return () => {
-      if (notificationListener.current)
-        Notifications.removeNotificationSubscription(
-          notificationListener.current
-        );
-
-      if (responseListener.current)
-        Notifications.removeNotificationSubscription(responseListener.current);
-    };
   };
 
   return (

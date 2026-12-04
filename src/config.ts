@@ -1,0 +1,33 @@
+/**
+ * Runtime settings, read from EXPO_PUBLIC_* environment variables at build time.
+ * (Expo inlines EXPO_PUBLIC_* values into the bundle.)
+ */
+export const num = (value: string | undefined, fallback: number): number => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && value !== "" && value !== undefined
+    ? parsed
+    : fallback;
+};
+
+export const flag = (value: string | undefined, fallback: boolean): boolean =>
+  value === undefined ? fallback : value.toLowerCase() === "true";
+
+export const enableLogging = flag(process.env.EXPO_PUBLIC_ENABLE_LOGGING, false);
+
+export const minutesOfHistoricalStrikesBigView = num(
+  process.env.EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES_BIG_VIEW,
+  30
+);
+
+export const minutesOfHistoricalStrikes = num(
+  process.env.EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES,
+  30
+);
+
+export const refreshApiTimerIntervalSeconds = num(
+  process.env.EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS,
+  15
+);
+
+/** Shows the simulation label and replays the recorded storm. On unless set to "false". */
+export const demoMode = flag(process.env.EXPO_PUBLIC_DEMO_MODE, true);

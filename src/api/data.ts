@@ -1,4 +1,3 @@
-import "@azure/core-asynciterator-polyfill";
 import {
   IStrike,
   ISearchStrikesQuery,
