@@ -28,6 +28,7 @@ import {
 } from "../api/index";
 
 import * as config from "../config";
+import { isStormNear } from "../rules/status";
 
 import LocationContext from "../context/location";
 
@@ -36,8 +37,10 @@ export default function App() {
   const [, setErrorMsg] = useState<string>("");
   const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
-  // Closed at start so the status overlay shows; "Show Locations" opens it.
-  const [isShow, setIsShow] = useState<boolean>(false);
+  // The facility list shows while the sky is clear and closes by itself the
+  // first time a storm comes within 20 miles, to show the status overlay.
+  const [isShow, setIsShow] = useState<boolean>(true);
+  const closedForStorm = useRef<boolean>(false);
   const historicalStrikesMinutes = useRef<number>(
     config.minutesOfHistoricalStrikesBigView,
   );
@@ -54,7 +57,15 @@ export default function App() {
     getOrCreateDevice,
     targetLocation,
     setTargetLocation,
+    safetyStatus,
   } = useContext(LocationContext);
+
+  useEffect(() => {
+    if (!closedForStorm.current && isStormNear(safetyStatus)) {
+      closedForStorm.current = true;
+      setIsShow(false);
+    }
+  }, [safetyStatus]);
 
   const userLocation = useRef<ICoords | undefined>(undefined);
 

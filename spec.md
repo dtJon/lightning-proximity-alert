@@ -150,9 +150,10 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 - **R34.** Ask for foreground location permission. If denied, stop (see D7).
 - **R35.** Read the position, set the 300-mile first view, start polling around the user, load the
   facility list sorted by distance, then show the screen.
-- **R36.** The Select Facility popup starts closed so the overlay shows (the original opened it
-  over the overlay); the "Show Locations" bar opens it; tapping above it or picking a facility
-  closes it.
+- **R36.** The Select Facility popup is open on start, over the overlay, while the sky is clear.
+  It closes by itself the first time the status turns Prepare or Shelter, to show the overlay
+  (the original never closed it by itself). The "Show Locations" bar opens it again; tapping above
+  it or picking a facility closes it.
 
 ## 12. Simulated storm (demo mode)
 
@@ -218,7 +219,7 @@ That branch was a redesign. Its logic changes go against this spec and must not 
   (breaks R7, R23);
 - the first view and first query at the facility size instead of 300 mi (breaks R22, R7);
 - the square map with the facility list always shown, instead of the overlay and the popup
-  (the overlay and popup are the original layout; R36 only starts the popup closed).
+  (the overlay and popup are the original layout; R36 only closes the popup when a storm arrives).
 
 Worth keeping from it:
 

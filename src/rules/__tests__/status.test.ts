@@ -2,6 +2,7 @@ import {
   COUNTDOWN_DURATION_SECONDS,
   countdownSecondsLeft,
   formatCountdown,
+  isStormNear,
   statusFor,
 } from "../status";
 import { SafetyStatus } from "../../api/safety-status-config";
@@ -62,5 +63,14 @@ describe("formatCountdown", () => {
 
   it("never shows a negative time", () => {
     expect(formatCountdown(-1)).toBe("00:00");
+  });
+});
+
+describe("isStormNear", () => {
+  it("is true for Prepare and Shelter only", () => {
+    expect(isStormNear(SafetyStatus.DEFAULT)).toBe(false);
+    expect(isStormNear(SafetyStatus.ALL_CLEAR)).toBe(false);
+    expect(isStormNear(SafetyStatus.PREPARE_TO_SHELTER)).toBe(true);
+    expect(isStormNear(SafetyStatus.SHELTER_IMMEDIATELY)).toBe(true);
   });
 });

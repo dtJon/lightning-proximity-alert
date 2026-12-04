@@ -28,3 +28,8 @@ export const formatCountdown = (seconds: number): string => {
   const mm = Math.floor(s / 60);
   return `${String(mm).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
+
+/** A storm is within 20 miles: the status is Prepare or Shelter. */
+export const isStormNear = (status: SafetyStatus): boolean =>
+  status === SafetyStatus.PREPARE_TO_SHELTER ||
+  status === SafetyStatus.SHELTER_IMMEDIATELY;
