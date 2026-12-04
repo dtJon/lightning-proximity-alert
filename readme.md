@@ -5,11 +5,9 @@ close enough to clear the field, and when it is safe to go back out.
 
 Stadiums, golf courses, parks and sports fields commonly follow a simple safety rule: when lightning
 strikes within about 10 miles, everyone takes shelter, and play only resumes once 30 minutes have
-passed without another strike that close. In practice someone has to watch a radar app, judge
-distances by eye and keep the 30 minutes on a stopwatch, restarting it with every new strike.
-This app does that for them. It plots cloud-to-ground strikes on a map around the venue (or
-around you), counts the strikes within 10 and 20 miles over the last 30 minutes, and shows one
-clear status:
+passed without another strike that close. This app tracks that for them. It plots
+cloud-to-ground strikes on a map around the venue (or around you), counts the strikes within 10
+and 20 miles over the last 30 minutes, and shows one clear status:
 
 - **All Clear** (green): nothing within 20 miles.
 - **Prepare to Shelter** (yellow): strikes within 20 miles.
@@ -45,15 +43,15 @@ defects of the original) are written up in [`spec.md`](spec.md).
 
 **The original system** had three parts:
 
-1. **A lightning data pipeline on AWS.** A poller continually pulled new strikes from a commercial
-   lightning feed into Amazon S3; Lambdas cleaned and de-duplicated them and loaded them
-   into Amazon OpenSearch, in 30-minute indexes that expired on their own.
+1. **A lightning data pipeline on AWS.** Strikes from a commercial lightning feed were cleaned,
+   de-duplicated and loaded into Amazon OpenSearch, in 30-minute indexes that expired on their
+   own.
 2. **APIs.** A search API (API Gateway and a Lambda) answered "strikes within this distance in
    the last N seconds" and "venues near here". A second API kept devices, venues and follow
    settings in DynamoDB.
 3. **The app** (React Native with Expo). Every 15 seconds it asked the search API for the last 30
    minutes of strikes around the selected venue or the phone's position, sorted them into the 10-
-   and 20-mile bands on the phone, and set the status and countdown. Staff could follow venues
+   and 20-mile bands on the phone, and set the status and countdown. Users could follow venues
    (always, or only when nearby), and the app registered the phone for push notifications.
 
 The details of the backend are in
