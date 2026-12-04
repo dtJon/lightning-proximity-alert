@@ -1,10 +1,10 @@
+import { CONTROL_PANEL_HEIGHT } from "../layout";
 import React, { useContext } from "react";
 import {
   View,
   TouchableOpacity,
   Text,
   StyleSheet,
-  Dimensions,
   ImageBackground,
 } from "react-native";
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 0,
     width: "100%",
-    height: Dimensions.get("window").height * 0.4,
+    height: CONTROL_PANEL_HEIGHT,
     backgroundColor: "#1e1e1b",
     justifyContent: "center",
     alignItems: "center",

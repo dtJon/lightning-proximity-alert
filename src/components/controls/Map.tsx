@@ -8,6 +8,7 @@ import {
   IRegion,
   IStrike,
   createRegion,
+  fitRegionAboveOverlay,
   toLatitudeLongitude,
   nowSeconds,
   INNER_CIRCLE_RADIUS,
@@ -15,9 +16,10 @@ import {
   BOUNDING_WIDTH_METERS,
 } from "../../api/index";
 
-import * as config from "../../../app.config";
+import * as config from "../../config";
 
 import LocationContext from "../../context/location";
+import { CONTROL_PANEL_HEIGHT } from "../layout";
 
 interface IMapProperties {
   showsUserLocation: boolean;
@@ -38,6 +40,23 @@ export const Map = ({
 }: IMapProperties) => {
   const mapRef = useRef<MapView>(null!);
   const targetLocationRef = useRef<ILocation | null>(null);
+  const mapHeight = useRef<number>(0);
+  const mapReady = useRef<boolean>(false);
+
+  // Keep the requested region centred in the part of the map above the panel.
+  const fit = (region: IRegion) =>
+    fitRegionAboveOverlay(region, mapHeight.current, CONTROL_PANEL_HEIGHT);
+
+  const centreOnStart = () => {
+    if (
+      mapReady.current &&
+      mapHeight.current > 0 &&
+      !targetLocationRef.current &&
+      initialRegion
+    ) {
+      mapRef.current?.animateToRegion(fit(initialRegion), 0);
+    }
+  };
 
   const {
     nearStrikes,
@@ -58,8 +77,8 @@ export const Map = ({
   ) {
     targetLocationRef.current = targetLocation;
     mapRef.current.animateToRegion(
-      createRegion(targetLocation.point, BOUNDING_WIDTH_METERS),
-      2000
+      fit(createRegion(targetLocation.point, BOUNDING_WIDTH_METERS)),
+      2000,
     );
   }
 
@@ -105,10 +124,18 @@ export const Map = ({
           <Text style={styles.currentLocationText}>{currentLocation.name}</Text>
         </View>
       ) : null}
-      <View style={{ flex: 1 }}>
+      <View
+        style={{ flex: 1 }}
+        onLayout={(e) => {
+          mapHeight.current = e.nativeEvent.layout.height;
+          centreOnStart();
+        }}
+      >
         <MapView
-          mapPadding={styles.mapPadding}
-          onMapReady={() => {}}
+          onMapReady={() => {
+            mapReady.current = true;
+            centreOnStart();
+          }}
           ref={mapRef}
           style={{ flex: 1 }}
           showsUserLocation={showsUserLocation}
@@ -130,8 +157,8 @@ export const Map = ({
               dlf?.followType === FollowType.ALWAYS
                 ? "green"
                 : dlf?.followType === FollowType.NEAR
-                ? "blue"
-                : "black";
+                  ? "blue"
+                  : "black";
 
             return (
               <Marker

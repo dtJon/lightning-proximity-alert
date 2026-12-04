@@ -19,7 +19,9 @@
         }
       ]
     ],
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.strikealerts",
@@ -46,10 +48,6 @@
       "eas": {
         "projectId": "bdf0ff1b-83c3-45ee-8153-f9300324b461"
       }
-    },
-    "runtimeVersion": "1.0.0",
-    "updates": {
-      "url": "https://u.expo.dev/bdf0ff1b-83c3-45ee-8153-f9300324b461"
     }
   }
 }

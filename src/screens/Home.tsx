@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   View,
-  SafeAreaView,
   AppState,
   TouchableOpacity,
 } from "react-native";
@@ -23,39 +22,27 @@ import {
   IRegion,
   toLatLon,
   ICoords,
-  IDevice,
   getLocationFollows,
   nowSeconds,
   createDemoStrikes,
 } from "../api/index";
 
-import * as config from "../../app.config";
+import * as config from "../config";
 
 import LocationContext from "../context/location";
-
-import { registerForPushNotificationsAsync } from "../api/notifications";
-import * as Notifications from "expo-notifications";
 
 export default function App() {
   const [loading, setloading] = useState<boolean>(true);
   const [, setErrorMsg] = useState<string>("");
-  const refreshApiTimer = useRef<NodeJS.Timer[]>([]);
+  const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
   const [isShow, setIsShow] = useState<boolean>(true);
   const historicalStrikesMinutes = useRef<number>(
-    config.minutesOfHistoricalStrikesBigView
+    config.minutesOfHistoricalStrikesBigView,
   );
 
   const [initialRegion, setInitialRegion] = useState<IRegion>();
   const [showsUserLocation, setShowsUserLocation] = useState<boolean>(true);
-
-  const [expoPushToken, setExpoPushToken] = useState<
-    Notifications.ExpoPushToken | undefined
-  >();
-  const [notification, setNotification] =
-    useState<Notifications.Notification>();
-  const notificationListener = useRef<Notifications.Subscription>();
-  const responseListener = useRef<Notifications.Subscription>();
 
   // Context data
   const {
@@ -68,7 +55,7 @@ export default function App() {
     setTargetLocation,
   } = useContext(LocationContext);
 
-  const userLocation = useRef<ICoords>();
+  const userLocation = useRef<ICoords | undefined>(undefined);
 
   const INITIAL_DIAMETER_IN_METERS = MILE_IN_METERS * 300;
 
@@ -84,14 +71,14 @@ export default function App() {
 
     // Remove the cleared timers from the array
     refreshApiTimer.current = refreshApiTimer.current.filter(
-      (x) => !clearedTimers.includes(x)
+      (x) => !clearedTimers.includes(x),
     );
 
     console.log(
       "STOPPED Api Timers:",
       clearedTimers,
       "remaining timers",
-      refreshApiTimer.current
+      refreshApiTimer.current,
     );
   };
 
@@ -121,13 +108,11 @@ export default function App() {
 
       initializeLocation();
 
-      getOrCreateDevice().then((device) => {
-        initializeDeviceNotifications(device);
-      });
+      getOrCreateDevice().then(loadLocationFollows);
 
       // The event is not triggered on cold start since the change has already taken place
       // therefore we need to call it manually.
-      onAppStateChange(AppState.currentState);
+      onAppStateChange(AppState.currentState ?? "active");
     }
 
     return listener.remove;
@@ -147,7 +132,7 @@ export default function App() {
         setTargetLocation(currentLocation);
         console.log(
           "Watching strikes due to currentLocation change: ",
-          currentLocation
+          currentLocation,
         );
       }
     }
@@ -159,7 +144,7 @@ export default function App() {
   const getStrikes = async (
     location: ICoords | undefined,
     minutesOfHistoricalStrikes: number,
-    distanceInMeters: number
+    distanceInMeters: number,
   ) => {
     stopApiTimers();
     console.log("clearing timers in getStrikes", refreshApiTimer.current);
@@ -183,21 +168,14 @@ export default function App() {
         ...location,
       });
 
-      console.log(
-        "strikes",
-        strikes.length,
-        config.demoMode,
-        currentLocation!!,
-        currentLocation?.name,
-        process.env
-      );
+      console.log("strikes", strikes.length, currentLocation?.name);
       if (strikes.length) {
         // Keep getting strikes since the last result until there are no results.
         lastTimestamp.current = strikes[strikes.length - 1].timestamp;
       } else if (config.demoMode && currentLocation && currentLocation.name) {
         console.log(
           "Since we are in demo mode, creating strikes for this location ",
-          currentLocation.name
+          currentLocation.name,
         );
         createDemoStrikes(currentLocation.point);
       }
@@ -205,14 +183,14 @@ export default function App() {
       setCurrentStrikes(
         location,
         strikes,
-        now - historicalStrikesMinutes.current * 60
+        now - historicalStrikesMinutes.current * 60,
       );
     };
 
     await fetchStrikes();
 
     refreshApiTimer.current.push(
-      setInterval(fetchStrikes, config.refreshApiTimerIntervalSeconds * 1000)
+      setInterval(fetchStrikes, config.refreshApiTimerIntervalSeconds * 1000),
     );
   };
 
@@ -226,13 +204,13 @@ export default function App() {
       getStrikes(
         userLocation.current,
         config.minutesOfHistoricalStrikesBigView,
-        INITIAL_DIAMETER_IN_METERS
+        INITIAL_DIAMETER_IN_METERS,
       );
     } else if (currentLocation) {
       getStrikes(
         currentLocation.point,
         config.minutesOfHistoricalStrikes,
-        BOUNDING_WIDTH_METERS
+        BOUNDING_WIDTH_METERS,
       );
     }
   };
@@ -254,7 +232,7 @@ export default function App() {
       if (coords) {
         console.log(
           "Watching strikes on init page due to device location",
-          coords
+          coords,
         );
         userLocation.current = coords;
         setInitialRegion(createRegion(coords, INITIAL_DIAMETER_IN_METERS));
@@ -267,7 +245,7 @@ export default function App() {
         const locationsByProximity = locations
           .map((siteLocation) => ({
             distanceInMeters: Math.floor(
-              getDistanceInMeters(siteLocation, userLocation.current!)
+              getDistanceInMeters(siteLocation, userLocation.current!),
             ),
             siteLocation,
           }))
@@ -287,51 +265,22 @@ export default function App() {
     stopApiTimers();
   }, []);
 
-  const initializeDeviceNotifications = async (device: IDevice) => {
+  const loadLocationFollows = async () => {
     const locationFollows = await getLocationFollows();
     setLocationFollows(locationFollows);
-
-    return;
-    const token = await registerForPushNotificationsAsync();
-    console.log("expoPushToken", token, "deviceId", device.id);
-    setExpoPushToken(token);
-
-    notificationListener.current =
-      Notifications.addNotificationReceivedListener((notification) => {
-        console.log(
-          "Notification Received",
-          JSON.stringify(notification, null, 2)
-        );
-        setNotification(notification);
-      });
-
-    responseListener.current =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        console.log("Notification Response Received", response);
-      });
-
-    return () => {
-      if (notificationListener.current)
-        Notifications.removeNotificationSubscription(
-          notificationListener.current
-        );
-
-      if (responseListener.current)
-        Notifications.removeNotificationSubscription(responseListener.current);
-    };
   };
 
   return (
     <View style={styles.container}>
       {loading ? (
-        <SafeAreaView>
+        <View>
           <Image
             source={require("../../assets/icon.png")}
             resizeMode="contain"
           />
-        </SafeAreaView>
+        </View>
       ) : (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={StyleSheet.absoluteFill}>
           <Map
             historicalStrikesMinutes={historicalStrikesMinutes.current}
             initialRegion={initialRegion!}
@@ -359,7 +308,7 @@ export default function App() {
             }}
             haveOutsideTouch={true}
           />
-        </SafeAreaView>
+        </View>
       )}
     </View>
   );
@@ -400,7 +349,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  mapPadding: { top: 0, left: 0, right: 0, bottom: 300 },
   showLocations: {
     width: "100%",
     height: 30,

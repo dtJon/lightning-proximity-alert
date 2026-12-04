@@ -18,7 +18,7 @@ import {
   Statuses,
 } from "../api/index";
 import { nowSeconds } from "../shared/time";
-import * as config from "../../app.config";
+import * as config from "../config";
 
 const COUNTDOWN_DURATION_MINUTES = 30;
 const COUNTDOWN_DURATION_SECONDS = COUNTDOWN_DURATION_MINUTES * 60;
@@ -45,7 +45,7 @@ export type LocationContextType = {
   setCurrentStrikes: (
     location: ICoords,
     strikes: IStrike[],
-    cutoffTimestamp: number
+    cutoffTimestamp: number,
   ) => void;
   selectedLocationCoords: ILocation[];
   currentLocation: ILocation | null | undefined;
@@ -63,8 +63,12 @@ export type LocationContextType = {
 const LocationContext = createContext<LocationContextType>(null!);
 
 const Provider = ({ children }: any) => {
-  const demoFlashTimer = useRef<NodeJS.Timer>();
-  const countdownTimer = useRef<NodeJS.Timer>();
+  const demoFlashTimer = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined,
+  );
+  const countdownTimer = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined,
+  );
   const countdownSeconds = useRef<number>(0);
   const doResetStrikes = useRef<boolean>(true);
 
@@ -87,7 +91,7 @@ const Provider = ({ children }: any) => {
   >();
   const [timerStarted, setTimerStarted] = useState<boolean>(false);
   const [safetyStatus, setSafetyStatus] = useState<SafetyStatus>(
-    SafetyStatus.DEFAULT
+    SafetyStatus.DEFAULT,
   );
 
   const [countdownText, setCountdownText] = useState<string>("");
@@ -178,7 +182,7 @@ const Provider = ({ children }: any) => {
       const selectedLocationFollows = locationFollows.filter(
         (p) =>
           p.followType !== FollowType.NEVER &&
-          p.location.id !== locationFollow.location.id
+          p.location.id !== locationFollow.location.id,
       );
 
       if (locationFollow.followType !== FollowType.NEVER) {
@@ -186,7 +190,7 @@ const Provider = ({ children }: any) => {
       }
 
       const selectedLocationPromises = selectedLocationFollows.map(
-        (dlf) => dlf.location
+        (dlf) => dlf.location,
       );
       Promise.all(selectedLocationPromises).then((locations) => {
         const slc = locations.map((loc) => loc!);
@@ -202,7 +206,7 @@ const Provider = ({ children }: any) => {
     setCurrentStrikes: (
       location: ICoords,
       strikes: IStrike[],
-      cutoffTimestamp: number
+      cutoffTimestamp: number,
     ) => {
       if (doResetStrikes.current === true) {
         resetLocalStrikes();
@@ -228,7 +232,7 @@ const Provider = ({ children }: any) => {
     log("Strikes", _getNearMidFarLogObject(strikes));
     if (strikes.near.length > 0) {
       const { timestamp: lastNearStrikeTimestamp, id } = strikes.near.sort(
-        (a, b) => b.timestamp - a.timestamp
+        (a, b) => b.timestamp - a.timestamp,
       )[0];
 
       if (id != lastNearStrikeId.current) {
@@ -258,7 +262,7 @@ const Provider = ({ children }: any) => {
 
   const setDistanceRefsAndStates = (
     strikes: INearMidFar | null,
-    timestampCutOff: number
+    timestampCutOff: number,
   ) => {
     const nears = strikes?.near || [];
     const mids = strikes?.mid || [];
@@ -289,7 +293,7 @@ const Provider = ({ children }: any) => {
 
   const parseStrikeDistances = (
     location: ICoords,
-    strikes: IStrike[]
+    strikes: IStrike[],
   ): INearMidFar => {
     const near = new Array<IStrike>();
     const mid = new Array<IStrike>();
@@ -329,17 +333,17 @@ const Provider = ({ children }: any) => {
   function dedupeAndExpireStrikes(
     existingStrikes: IStrike[],
     newStrikes: IStrike[],
-    timestampCutOff: number
+    timestampCutOff: number,
   ) {
     const oldStrikes = existingStrikes.filter(
-      ({ timestamp }) => timestamp > timestampCutOff
+      ({ timestamp }) => timestamp > timestampCutOff,
     );
 
     if (oldStrikes.length !== existingStrikes.length) {
       log(
         "Expired Strikes",
         existingStrikes.length - oldStrikes.length,
-        existingStrikes.filter(({ timestamp }) => timestamp <= timestampCutOff)
+        existingStrikes.filter(({ timestamp }) => timestamp <= timestampCutOff),
       );
     }
 
@@ -348,7 +352,8 @@ const Provider = ({ children }: any) => {
     }
 
     const prunedAndDedupedStrikes = [...oldStrikes, ...newStrikes].filter(
-      (value, index, self) => index === self.findIndex((t) => t.id === value.id)
+      (value, index, self) =>
+        index === self.findIndex((t) => t.id === value.id),
     );
 
     return prunedAndDedupedStrikes;

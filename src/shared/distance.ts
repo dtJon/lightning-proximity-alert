@@ -11,12 +11,12 @@ const R = 6371000; // Radius of the earth in meters
 
 export const getBoundingBoxByCoordinatesAndDistance = (
   coords: ICoords,
-  distanceInMeters: number
+  distanceInMeters: number,
 ): IBbox => {
   const bottomLeft = getPointByBearingAndDistance(
     coords,
     distanceInMeters,
-    225
+    225,
   );
   const topRight = getPointByBearingAndDistance(coords, distanceInMeters, 45);
   return { bottomLeft, topRight };
@@ -38,7 +38,7 @@ export const getDistanceInMeters = (a: ICoords, b: ICoords): number => {
 
 export const getLatLonDeltasByDistance = (
   { lat }: ICoords,
-  distanceInMeters: number
+  distanceInMeters: number,
 ): ILatLonDeltas => {
   const latitude = deg2rad(lat);
   const d = distanceInMeters / R;
@@ -50,7 +50,7 @@ export const getLatLonDeltasByDistance = (
 export const getPointByBearingAndDistance = (
   { lat, lon }: ICoords,
   distanceInMeters: number,
-  bearing: number
+  bearing: number,
 ): ICoords => {
   const dist = distanceInMeters / R;
   const brng = deg2rad(bearing);
@@ -60,14 +60,14 @@ export const getPointByBearingAndDistance = (
 
   const lat2 = Math.asin(
     Math.sin(lat1) * Math.cos(dist) +
-      Math.cos(lat1) * Math.sin(dist) * Math.cos(brng)
+      Math.cos(lat1) * Math.sin(dist) * Math.cos(brng),
   );
 
   const lon2 =
     lon1 +
     Math.atan2(
       Math.sin(brng) * Math.sin(dist) * Math.cos(lat1),
-      Math.cos(dist) - Math.sin(lat1) * Math.sin(lat2)
+      Math.cos(dist) - Math.sin(lat1) * Math.sin(lat2),
     );
 
   if (isNaN(lat2) || isNaN(lon2))
@@ -86,7 +86,7 @@ export function rad2deg(rad: number) {
 
 export const createRegion = (
   coords: ICoords | undefined,
-  width: number
+  width: number,
 ): IRegion => {
   if (!coords) return null!;
   const latLonDeltas = getLatLonDeltasByDistance(coords, width);
@@ -100,4 +100,25 @@ export const toLatitudeLongitude = (obj: ILatLon): ILatitudeLongitude => {
 
 export const toLatLon = (obj: ILatitudeLongitude): ILatLon => {
   return { lat: Number(obj.latitude), lon: Number(obj.longitude), ...obj };
+};
+
+/**
+ * The map is drawn full height with a panel covering its bottom `overlayHeight`
+ * points. Returns a region whose requested area fills the visible part above the
+ * panel and is centred there, by stretching the latitude span to the full map
+ * height and moving the centre south by half the panel.
+ */
+export const fitRegionAboveOverlay = (
+  region: IRegion,
+  mapHeight: number,
+  overlayHeight: number,
+): IRegion => {
+  const visibleHeight = mapHeight - overlayHeight;
+  if (!region || mapHeight <= 0 || overlayHeight <= 0 || visibleHeight <= 0) {
+    return region;
+  }
+  const latitudeDelta = (region.latitudeDelta * mapHeight) / visibleHeight;
+  const latitude =
+    region.latitude - (latitudeDelta * overlayHeight) / (2 * mapHeight);
+  return { ...region, latitude, latitudeDelta };
 };
