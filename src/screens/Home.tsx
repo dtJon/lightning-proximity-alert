@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
-import { Image, StyleSheet, View, AppState, Dimensions } from "react-native";
+import {
+  Image,
+  Text,
+  StyleSheet,
+  View,
+  AppState,
+  TouchableOpacity,
+} from "react-native";
 import { Map } from "../components/controls/Map";
 import * as Location from "expo-location";
 import ControlButtons from "../components/controls/ControlButtons";
-import FacilityList from "../components/popup/FacilityList";
-import { mapHeightFor } from "../components/layout";
+import BottomPopup from "../components/popup/BottomPopup";
 import {
   ILocation,
   searchLocations,
@@ -30,11 +36,7 @@ export default function App() {
   const [, setErrorMsg] = useState<string>("");
   const refreshApiTimer = useRef<ReturnType<typeof setInterval>[]>([]);
   const lastTimestamp = useRef<number>(0);
-  // Window size until the screen area below the header has been measured.
-  const [screen, setScreen] = useState(() => {
-    const { width, height } = Dimensions.get("window");
-    return { width, height };
-  });
+  const [isShow, setIsShow] = useState<boolean>(true);
   const historicalStrikesMinutes = useRef<number>(
     config.minutesOfHistoricalStrikesBigView,
   );
@@ -269,13 +271,7 @@ export default function App() {
   };
 
   return (
-    <View
-      style={styles.container}
-      onLayout={(e) => {
-        const { width, height } = e.nativeEvent.layout;
-        setScreen({ width, height });
-      }}
-    >
+    <View style={styles.container}>
       {loading ? (
         <View>
           <Image
@@ -285,20 +281,33 @@ export default function App() {
         </View>
       ) : (
         <View style={StyleSheet.absoluteFill}>
-          {screen.height > 0 ? (
-            <View style={{ height: mapHeightFor(screen.width, screen.height) }}>
-              <Map
-                historicalStrikesMinutes={historicalStrikesMinutes.current}
-                initialRegion={initialRegion!}
-                showsUserLocation={showsUserLocation}
-                userLocation={userLocation.current}
-                targetLocation={targetLocation}
-                styles={styles}
-              ></Map>
-            </View>
-          ) : null}
+          <Map
+            historicalStrikesMinutes={historicalStrikesMinutes.current}
+            initialRegion={initialRegion!}
+            showsUserLocation={showsUserLocation}
+            userLocation={userLocation.current}
+            targetLocation={targetLocation}
+            styles={styles}
+          ></Map>
+
           <ControlButtons />
-          <FacilityList />
+          <TouchableOpacity
+            style={styles.showLocations}
+            onPress={() => {
+              setIsShow(!isShow);
+            }}
+          >
+            <Text style={{ color: "#fff" }}> Show Locations </Text>
+          </TouchableOpacity>
+          <BottomPopup
+            show={isShow}
+            title={"Select Facility"}
+            animationType={"fade"}
+            closePopup={() => {
+              setIsShow(false);
+            }}
+            haveOutsideTouch={true}
+          />
         </View>
       )}
     </View>
@@ -339,5 +348,12 @@ const styles = StyleSheet.create({
   map: {
     width: "100%",
     height: "100%",
+  },
+  showLocations: {
+    width: "100%",
+    height: 30,
+    backgroundColor: "#501471",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

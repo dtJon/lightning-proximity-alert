@@ -101,3 +101,24 @@ export const toLatitudeLongitude = (obj: ILatLon): ILatitudeLongitude => {
 export const toLatLon = (obj: ILatitudeLongitude): ILatLon => {
   return { lat: Number(obj.latitude), lon: Number(obj.longitude), ...obj };
 };
+
+/**
+ * The map is drawn full height with a panel covering its bottom `overlayHeight`
+ * points. Returns a region whose requested area fills the visible part above the
+ * panel and is centred there, by stretching the latitude span to the full map
+ * height and moving the centre south by half the panel.
+ */
+export const fitRegionAboveOverlay = (
+  region: IRegion,
+  mapHeight: number,
+  overlayHeight: number,
+): IRegion => {
+  const visibleHeight = mapHeight - overlayHeight;
+  if (!region || mapHeight <= 0 || overlayHeight <= 0 || visibleHeight <= 0) {
+    return region;
+  }
+  const latitudeDelta = (region.latitudeDelta * mapHeight) / visibleHeight;
+  const latitude =
+    region.latitude - (latitudeDelta * overlayHeight) / (2 * mapHeight);
+  return { ...region, latitude, latitudeDelta };
+};

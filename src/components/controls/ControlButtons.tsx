@@ -1,6 +1,12 @@
-import { STATUS_PANEL_HEIGHT } from "../layout";
+import { CONTROL_PANEL_HEIGHT } from "../layout";
 import React, { useContext } from "react";
-import { View, TouchableOpacity, Text, StyleSheet, Image } from "react-native";
+import {
+  View,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ImageBackground,
+} from "react-native";
 
 import LocationContext from "../../context/location";
 import { MID_LABEL_TEXT, NEAR_LABEL_TEXT, Statuses } from "../../api/index";
@@ -15,7 +21,7 @@ const ControlButtons = () => {
 
   const statusConfig = Statuses[safetyStatus];
   return (
-    <View style={styles.container}>
+    <View style={[{ flex: 1 }, styles.container]}>
       <View style={[{ flex: 0.3 }]}>
         <Text style={[styles.header]}>30-MINUTE STRIKE COUNTER</Text>
       </View>
@@ -32,15 +38,14 @@ const ControlButtons = () => {
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={[{ flex: 2 }, styles.safetyStatusBackground]}>
-          <Image
-            source={statusConfig.glowBar.uri}
-            style={StyleSheet.absoluteFill}
-          />
+        <ImageBackground
+          source={statusConfig.glowBar.uri}
+          style={[{ flex: 2 }, styles.safetyStatusBackground]}
+        >
           <View style={styles.countdownContainer}>
             <Text style={[styles.timerText]}>{countdownText}</Text>
           </View>
-        </View>
+        </ImageBackground>
       </View>
       <View style={[{ flex: 0.5 }, styles.messageTextContainer]}>
         <Text style={[styles.messageText, statusConfig.style]}>
@@ -59,6 +64,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
+    minHeight: 75,
   },
   countdownContainer: { alignSelf: "flex-end" },
   flashCount: {
@@ -85,21 +91,23 @@ const styles = StyleSheet.create({
     borderColor: "gray",
   },
   container: {
+    position: "absolute",
+    bottom: 0,
     width: "100%",
-    height: STATUS_PANEL_HEIGHT,
+    height: CONTROL_PANEL_HEIGHT,
     backgroundColor: "#1e1e1b",
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "column",
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingTop: 10,
+    paddingBottom: 60,
   },
   timerContainer: {
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
   },
-  messageTextContainer: { marginTop: 4 },
+  messageTextContainer: { marginTop: 40 },
   messageText: { fontSize: 20, textTransform: "uppercase" },
   row: {
     flexDirection: "row",

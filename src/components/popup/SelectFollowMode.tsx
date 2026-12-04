@@ -8,7 +8,7 @@ import {
   Pressable,
 } from "react-native";
 import { FollowType } from "../../api";
-import { SiteLocationItem } from "./FacilityList";
+import { SiteLocationItem } from "./BottomPopup";
 import LocationContext from "../../context/location";
 import { FollowTypeConfigs, FollowTypes } from "../../api/follow";
 
