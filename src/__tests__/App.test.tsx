@@ -9,7 +9,10 @@ describe("App smoke test", () => {
     await render(<App />);
 
     expect(await screen.findByText(/Lightning Proximity/)).toBeTruthy();
-    await waitFor(() => expect(screen.getByText(/Show Locations/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("SELECT FACILITY")).toBeTruthy());
+    // The facility list is always shown, nearest Denver venues included.
+    expect(await screen.findByText("Coors Field")).toBeTruthy();
+    expect(screen.getByText("30-MINUTE STRIKE COUNTER")).toBeTruthy();
     expect(screen.getByTestId("MapView")).toBeTruthy();
     expect(screen.getByText(/minutes of historical strikes/)).toBeTruthy();
   });

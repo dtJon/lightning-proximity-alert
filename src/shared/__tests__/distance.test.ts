@@ -1,5 +1,4 @@
 import {
-  fitRegionAboveOverlay,
   createRegion,
   getBoundingBoxByCoordinatesAndDistance,
   getDistanceInMeters,
@@ -100,28 +99,5 @@ describe("safety distances", () => {
 
   it("fits the outer ring inside the location view", () => {
     expect(BOUNDING_WIDTH_METERS).toBeGreaterThan(OUTER_CIRCLE_RADIUS * 2);
-  });
-});
-
-describe("fitRegionAboveOverlay", () => {
-  const region = { latitude: 40, longitude: -105, latitudeDelta: 1, longitudeDelta: 1 };
-
-  it("returns the region unchanged when there is no overlay or layout yet", () => {
-    expect(fitRegionAboveOverlay(region, 0, 300)).toEqual(region);
-    expect(fitRegionAboveOverlay(region, 800, 0)).toEqual(region);
-    expect(fitRegionAboveOverlay(region, 300, 300)).toEqual(region);
-  });
-
-  it("puts the requested centre in the middle of the visible area", () => {
-    const mapHeight = 800;
-    const overlay = 320;
-    const fitted = fitRegionAboveOverlay(region, mapHeight, overlay);
-    // The requested span fills the visible part above the panel.
-    expect(fitted.latitudeDelta * ((mapHeight - overlay) / mapHeight)).toBeCloseTo(1);
-    // Screen y of the requested centre, measured from the top of the map.
-    const top = fitted.latitude + fitted.latitudeDelta / 2;
-    const y = ((top - region.latitude) / fitted.latitudeDelta) * mapHeight;
-    expect(y).toBeCloseTo((mapHeight - overlay) / 2);
-    expect(fitted.longitude).toBe(region.longitude);
   });
 });

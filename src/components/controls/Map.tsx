@@ -1,5 +1,5 @@
 import React, { useRef, useContext } from "react";
-import { View, Text, Image } from "react-native";
+import { View, Text, Image, StyleSheet } from "react-native";
 import MapView, { Circle, Marker } from "react-native-maps";
 import {
   FollowType,
@@ -8,7 +8,6 @@ import {
   IRegion,
   IStrike,
   createRegion,
-  fitRegionAboveOverlay,
   toLatitudeLongitude,
   nowSeconds,
   INNER_CIRCLE_RADIUS,
@@ -19,7 +18,6 @@ import {
 import * as config from "../../config";
 
 import LocationContext from "../../context/location";
-import { CONTROL_PANEL_HEIGHT } from "../layout";
 
 interface IMapProperties {
   showsUserLocation: boolean;
@@ -43,10 +41,6 @@ export const Map = ({
   const mapHeight = useRef<number>(0);
   const mapReady = useRef<boolean>(false);
 
-  // Keep the requested region centred in the part of the map above the panel.
-  const fit = (region: IRegion) =>
-    fitRegionAboveOverlay(region, mapHeight.current, CONTROL_PANEL_HEIGHT);
-
   const centreOnStart = () => {
     if (
       mapReady.current &&
@@ -54,7 +48,7 @@ export const Map = ({
       !targetLocationRef.current &&
       initialRegion
     ) {
-      mapRef.current?.animateToRegion(fit(initialRegion), 0);
+      mapRef.current?.animateToRegion(initialRegion, 0);
     }
   };
 
@@ -77,7 +71,7 @@ export const Map = ({
   ) {
     targetLocationRef.current = targetLocation;
     mapRef.current.animateToRegion(
-      fit(createRegion(targetLocation.point, BOUNDING_WIDTH_METERS)),
+      createRegion(targetLocation.point, BOUNDING_WIDTH_METERS),
       2000
     );
   }
@@ -137,7 +131,7 @@ export const Map = ({
             centreOnStart();
           }}
           ref={mapRef}
-          style={{ flex: 1 }}
+          style={StyleSheet.absoluteFill}
           showsUserLocation={showsUserLocation}
           showsMyLocationButton={true}
           followsUserLocation={false}

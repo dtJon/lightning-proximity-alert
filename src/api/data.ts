@@ -6,7 +6,10 @@ import {
   IDevice,
   ILocationFollow,
   ICoords,
+  ISiteLocation,
+  getDistanceInMeters,
 } from "../shared";
+import { DENVER_VENUES } from "./venues";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const QUERY_STRIKES_LIMIT = 200;
@@ -115,22 +118,16 @@ export const saveLocationFollows = async (
 export const searchLocations = async ({
   lat,
   lon,
-  queryString = "*",
   size = 50,
-}: ISearchLocationsQuery): Promise<ILocation[]> => {
-  const searchLocationsPath = `locations/distance`;
-
-  const results = await search<ILocation>(searchLocationsPath, {
-    lat,
-    lon,
-    queryString,
-    size,
-  });
-  return results.map((r) => ({
-    point: { lat: Number(r.point.lat), lon: Number(r.point.lon) },
-    id: r.id,
-    name: r.name,
-  })) as ILocation[];
+}: ISearchLocationsQuery): Promise<ISiteLocation[]> => {
+  const origin = { lat, lon };
+  return DENVER_VENUES.map((venue) => ({
+    venue,
+    distance: getDistanceInMeters(origin, venue.point),
+  }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, size)
+    .map(({ venue }) => venue);
 };
 
 /**

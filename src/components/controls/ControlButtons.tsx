@@ -1,4 +1,4 @@
-import { CONTROL_PANEL_HEIGHT } from "../layout";
+import { STATUS_PANEL_HEIGHT } from "../layout";
 import React, { useContext } from "react";
 import {
   View,
@@ -21,7 +21,7 @@ const ControlButtons = () => {
 
   const statusConfig = Statuses[safetyStatus];
   return (
-    <View style={[{ flex: 1 }, styles.container]}>
+    <View style={styles.container}>
       <View style={[{ flex: 0.3 }]}>
         <Text style={[styles.header]}>30-MINUTE STRIKE COUNTER</Text>
       </View>
@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
-    minHeight: 75,
   },
   countdownContainer: { alignSelf: "flex-end" },
   flashCount: {
@@ -92,23 +91,21 @@ const styles = StyleSheet.create({
     borderColor: "gray",
   },
   container: {
-    position: "absolute",
-    bottom: 0,
     width: "100%",
-    height: CONTROL_PANEL_HEIGHT,
+    height: STATUS_PANEL_HEIGHT,
     backgroundColor: "#1e1e1b",
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "column",
-    paddingTop: 10,
-    paddingBottom: 60,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   timerContainer: {
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
   },
-  messageTextContainer: { marginTop: 40 },
+  messageTextContainer: { marginTop: 4 },
   messageText: { fontSize: 20, textTransform: "uppercase" },
   row: {
     flexDirection: "row",
