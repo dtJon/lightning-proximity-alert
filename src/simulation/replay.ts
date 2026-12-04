@@ -13,10 +13,11 @@ const storm: {
 /** Virtual seconds of clear sky before the first strike. */
 export const LEAD_IN_SECONDS = 0;
 /**
- * The replay starts this many virtual seconds into the storm, so the first
- * strikes reach the map within seconds; earlier strikes are left out.
+ * The replay starts this many virtual seconds into the storm. The strikes
+ * before that are kept, in the past, so the first query returns a storm already
+ * in progress to the west (all beyond 20 miles), as the server would have.
  */
-export const START_SKIP_SECONDS = 60;
+export const START_SKIP_SECONDS = 480;
 /** The 71-minute recording is compressed into this many virtual seconds. */
 export const PLAYBACK_SECONDS = 1800;
 /** Where the storm's centre starts, relative to you: this far west. */
@@ -46,28 +47,27 @@ const offset = ({ lat, lon }: ICoords, east: number, north: number) => ({
 
 /** Every strike of the storm, placed around the session origin in virtual time. */
 export const placeStrikes = (session: ISimSession): IStrike[] =>
-  storm.strikes.flatMap(([t, east, north], i) => {
+  storm.strikes.map(([t, east, north], i) => {
     const progress = t / storm.durationSeconds;
-    const played = Math.round(progress * PLAYBACK_SECONDS);
-    if (played < START_SKIP_SECONDS) return [];
     const timestamp =
-      session.startedAt + LEAD_IN_SECONDS + played - START_SKIP_SECONDS;
+      session.startedAt +
+      LEAD_IN_SECONDS +
+      Math.round(progress * PLAYBACK_SECONDS) -
+      START_SKIP_SECONDS;
     const point = offset(
       session.origin,
       east + START_EAST_METRES + DRIFT_EAST_METRES * progress,
       north,
     );
-    return [
-      {
-        id: `sim-${session.id}-${i}`,
-        timestamp,
-        dateTimeISO: new Date(timestamp * 1000).toISOString(),
-        pulseType: "CG",
-        point,
-        lat: point.lat,
-        lon: point.lon,
-      },
-    ];
+    return {
+      id: `sim-${session.id}-${i}`,
+      timestamp,
+      dateTimeISO: new Date(timestamp * 1000).toISOString(),
+      pulseType: "CG",
+      point,
+      lat: point.lat,
+      lon: point.lon,
+    };
   });
 
 /**

@@ -36,7 +36,7 @@ export const refreshApiTimerIntervalSeconds = num(
 export const demoMode = flag(process.env.EXPO_PUBLIC_DEMO_MODE, true);
 
 /** How much faster than real time the simulated storm plays. */
-export const simSpeed = num(process.env.EXPO_PUBLIC_SIM_SPEED, 2);
+export const simSpeed = num(process.env.EXPO_PUBLIC_SIM_SPEED, 3);
 
 /** In demo mode you are in downtown Denver, where the venues are and the storm plays. */
 export const demoPosition = { lat: 39.7392, lon: -104.9903 };

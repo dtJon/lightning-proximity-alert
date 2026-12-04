@@ -1,3 +1,4 @@
+import { simSpeed } from "../../config";
 import {
   ALL_CLEAR_SECONDS,
   LEAD_IN_SECONDS,
@@ -25,32 +26,35 @@ const query = (now: number, distanceKm = 74, size = 200) =>
   );
 
 describe("placeStrikes", () => {
-  it("places the strikes after the skipped start inside the playback, as IStrike", () => {
-    expect(strikes.length).toBeGreaterThan(280);
-    expect(strikes.length).toBeLessThan(319);
+  it("places all 319 recorded strikes, as IStrike, in order of the recording", () => {
+    expect(strikes).toHaveLength(319);
+    const start = session.startedAt + LEAD_IN_SECONDS - START_SKIP_SECONDS;
     for (const s of strikes) {
       expect(s.id).toMatch(/^sim-t-\d+$/);
-      expect(s.timestamp).toBeGreaterThanOrEqual(
-        session.startedAt + LEAD_IN_SECONDS,
-      );
-      expect(s.timestamp).toBeLessThanOrEqual(
-        session.startedAt +
-          LEAD_IN_SECONDS +
-          PLAYBACK_SECONDS -
-          START_SKIP_SECONDS,
-      );
+      expect(s.timestamp).toBeGreaterThanOrEqual(start);
+      expect(s.timestamp).toBeLessThanOrEqual(start + PLAYBACK_SECONDS);
       expect(s.point).toEqual({ lat: s.lat, lon: s.lon });
       expect(new Date(s.dateTimeISO!).getTime()).toBe(s.timestamp * 1000);
     }
-    expect(new Set(strikes.map((s) => s.id)).size).toBe(strikes.length);
+    expect(new Set(strikes.map((s) => s.id)).size).toBe(319);
+  });
+
+  it("back-fills the storm before the session start, all beyond 20 miles", () => {
+    const past = strikes.filter((s) => s.timestamp <= session.startedAt);
+    expect(past.length).toBeGreaterThan(30);
+    for (const s of past) {
+      expect(getDistanceInMeters(DENVER, s.point)).toBeGreaterThan(
+        OUTER_CIRCLE_RADIUS,
+      );
+    }
   });
 });
 
 describe("searchStrikes", () => {
   const mid = session.startedAt + LEAD_IN_SECONDS + PLAYBACK_SECONDS / 2;
 
-  it("returns nothing before the storm starts", () => {
-    expect(query(session.startedAt + LEAD_IN_SECONDS - 1)).toEqual([]);
+  it("returns the back-filled storm on the first query", () => {
+    expect(query(session.startedAt).length).toBeGreaterThan(30);
   });
 
   it("keeps only strikes in the time window and radius, newest first", () => {
@@ -88,25 +92,30 @@ describe("the storm over a session", () => {
   });
 });
 
-describe("the demo schedule, in real time at the default 2x", () => {
+describe("the demo schedule, in real time at the default speed", () => {
+  const speed = simSpeed;
   // Real seconds after the session starts when each band first gets a strike.
   const firstReal = (within: (s: IStrike) => boolean) =>
     (Math.min(...strikes.filter(within).map((s) => s.timestamp)) -
       session.startedAt) /
-    2;
+    speed;
   const distance = (s: IStrike) => getDistanceInMeters(DENVER, s.point);
   const EDGE = 37_000; // half the width of the 46-mile map
 
-  it("shows the first strike on the map within T+0:30", () => {
-    expect(firstReal((s) => distance(s) < EDGE)).toBeLessThanOrEqual(30);
+  it("runs at 3x by default", () => {
+    expect(speed).toBe(3);
   });
 
-  it("keeps the storm's pace: Prepare about T+4:38, Shelter about T+7:34", () => {
+  it("opens with the storm already on the map", () => {
+    expect(firstReal((s) => distance(s) < EDGE)).toBeLessThanOrEqual(0);
+  });
+
+  it("turns Prepare about T+0:45 and Shelter about T+2:43", () => {
     const prepare = firstReal((s) => distance(s) < OUTER_CIRCLE_RADIUS);
     const shelter = firstReal((s) => distance(s) < INNER_CIRCLE_RADIUS);
-    expect(prepare).toBeGreaterThanOrEqual(260);
-    expect(prepare).toBeLessThanOrEqual(300);
-    expect(shelter).toBeGreaterThanOrEqual(435);
-    expect(shelter).toBeLessThanOrEqual(475);
+    expect(prepare).toBeGreaterThanOrEqual(30);
+    expect(prepare).toBeLessThanOrEqual(60);
+    expect(shelter).toBeGreaterThanOrEqual(150);
+    expect(shelter).toBeLessThanOrEqual(180);
   });
 });

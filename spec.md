@@ -166,23 +166,25 @@ step without that branch's logic changes (see §14).
   long, stored as `[t, eastMetres, northMetres]` relative to the storm centre
   (`src/simulation/storm.json`, rebuilt from the CSV by `scripts/build-storm.js`).
 - **S2.** A session starts at the first query. Its origin is the queried point; virtual time
-  starts at the real start time and runs `config.simSpeed` times faster (default 2;
-  `EXPO_PUBLIC_SIM_SPEED=10` for quick testing). `nowSeconds()` follows the virtual clock
-  (`setClock`), so the window, expiry, countdown and marker fading all run on it.
-- **S3.** Placement: the 71-minute recording compressed into 1800 virtual s; the storm centre
+  starts at the real start time and runs `config.simSpeed` times faster (default 3, shown in the
+  "Demo Mode 3x" tag; `EXPO_PUBLIC_SIM_SPEED=10` for quick testing). `nowSeconds()` follows the
+  virtual clock (`setClock`), so the window, expiry, countdown and marker fading all run on it.
+- **S3.** Placement: the recording (unchanged) compressed into 1800 virtual s; the storm centre
   starts 45 km west of the origin and drifts 25 km east over the playback, so it crosses the
-  origin. The replay starts 60 virtual s into the storm with no clear sky first
-  (`START_SKIP_SECONDS`, `LEAD_IN_SECONDS` 0); the strikes before that are left out, so the map
-  starts clear and the first strikes arrive within seconds.
+  origin. The session starts 480 virtual s (8 storm-minutes) into the storm
+  (`START_SKIP_SECONDS`). The strikes before that are kept, in the past, so the first "last 30
+  minutes" query returns a storm already in progress to the west, all beyond 20 mi, as the server
+  would have for a storm that began before the app opened.
 - **S4.** The query is answered like the server: strikes with `now - secondsAgo <= timestamp <= now`
   within `distanceKm`, newest first, at most `size`.
 - **S5.** The session is saved in AsyncStorage and carried on after a reload. A new one starts when
   the last has ended (lead-in + playback + 30 min + 60 s) or the query point is more than 50 km
   from the origin.
 - **S6.** The demo schedule, in real time (T+ minutes:seconds after the app starts) at the
-  default 2×, around downtown Denver: first strike on the map T+0:11; Prepare T+4:38 (the facility
-  list closes, R36); Shelter T+7:34 with the countdown; All Clear about T+27:28. Pinned by tests
-  in `src/simulation/__tests__/replay.test.ts`.
+  default 3×, around downtown Denver: the storm is on the map at T+0:00 (history); Prepare about
+  T+0:45 (the facility list closes, R36); Shelter about T+2:43 with the countdown; All Clear about
+  T+16. At 2×: Prepare T+1:08, Shelter T+4:04, All Clear about T+24. Pinned by tests in
+  `src/simulation/__tests__/replay.test.ts`.
 - **S7.** In demo mode the user's position is downtown Denver (39.7392, -104.9903), but the
   location permission prompt still shows (plan item `p2-denver`).
 
