@@ -108,7 +108,13 @@ export const Map = ({
       <View style={{ flex: 1 }}>
         <MapView
           mapPadding={styles.mapPadding}
-          onMapReady={() => {}}
+          onMapReady={() => {
+            // initialRegion ignores mapPadding, so re-centre once the padding
+            // is in place; otherwise the centre lands under the control panel.
+            if (!targetLocationRef.current && initialRegion) {
+              mapRef.current?.animateToRegion(initialRegion, 0);
+            }
+          }}
           ref={mapRef}
           style={{ flex: 1 }}
           showsUserLocation={showsUserLocation}
