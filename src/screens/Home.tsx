@@ -46,7 +46,9 @@ export default function App() {
   );
 
   const [initialRegion, setInitialRegion] = useState<IRegion>();
-  const [showsUserLocation, setShowsUserLocation] = useState<boolean>(true);
+  const [showsUserLocation, setShowsUserLocation] = useState<boolean>(
+    !config.demoMode,
+  );
 
   // Context data
   const {
@@ -231,17 +233,20 @@ export default function App() {
     console.log("initializePage");
 
     try {
-      let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        setErrorMsg("Permission to access location was denied");
-        return;
-      }
+      let coords: ICoords;
+      if (config.demoMode) {
+        coords = { ...config.demoPosition };
+      } else {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== "granted") {
+          setErrorMsg("Permission to access location was denied");
+          return;
+        }
 
-      // Get users current location
-      const currentPosition = await Location.getCurrentPositionAsync({});
-      let coords = config.demoMode
-        ? { ...config.demoPosition }
-        : toLatLon(currentPosition.coords);
+        // Get users current location
+        const currentPosition = await Location.getCurrentPositionAsync({});
+        coords = toLatLon(currentPosition.coords);
+      }
 
       if (coords) {
         console.log(
