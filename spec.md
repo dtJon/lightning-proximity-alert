@@ -1,7 +1,7 @@
 # Lightning Proximity Alert — behaviour spec
 
-This describes what the app does, taken from the code of the original app (`strike-alert-react`,
-the TestFlight version). The business logic in `src/context/location.tsx` is unchanged from that
+This describes what the app does, taken from the code of the original app (the
+TestFlight version). The business logic in `src/context/location.tsx` is unchanged from that
 app apart from formatting, so file references below point at this repo.
 
 The aim is to pull these rules out of the React components into plain, tested modules. Each rule
@@ -147,8 +147,9 @@ Computed from the held near and mid strikes after every update (`setSafetyStatus
 
 ## 11. Start-up
 
-- **R34.** Ask for foreground location permission. If denied, stop (see D7).
-- **R35.** Read the position, set the 300-mile first view, start polling around the user, load the
+- **R34.** In demo mode the position is downtown Denver and the phone's location is never asked
+  for. With demo mode off, ask for foreground location permission; if denied, stop (see D7).
+- **R35.** Read the position (demo mode off only), set the 300-mile first view, start polling around the user, load the
   facility list sorted by distance, then show the screen.
 - **R36.** The Select Facility popup is open on start, over the overlay, while the sky is clear.
   It closes by itself the first time the status turns Prepare or Shelter, to show the overlay
@@ -187,8 +188,8 @@ step without that branch's logic changes (see §14).
   T+0:45 (the facility list closes, R36); Shelter about T+2:43 with the countdown; All Clear about
   T+16. At 2×: Prepare T+1:08, Shelter T+4:04, All Clear about T+24. Pinned by tests in
   `src/simulation/__tests__/replay.test.ts`.
-- **S7.** In demo mode the user's position is downtown Denver (39.7392, -104.9903), but the
-  location permission prompt still shows (plan item `p2-denver`).
+- **S7.** In demo mode the user's position is downtown Denver (39.7392, -104.9903). There is no
+  location permission prompt, and the map doesn't show the phone's real position.
 
 ## 13. Known defects in the original
 
@@ -210,8 +211,9 @@ step without that branch's logic changes (see §14).
   fetched out to 46 mi (facility) or 300 mi (first view) in radius, double the view. Only far
   strikes are affected; status and counts are not.
 - **D6. All Clear before data.** `DEFAULT` shows "ALL CLEAR" before the first answer arrives.
-- **D7. Stuck on the splash.** If location permission is denied, `loading` is never cleared and
-  the splash stays. There is no message.
+- **D7. Stuck on the splash.** If location permission is denied or no position is available,
+  `loading` is never cleared and the splash stays. There is no message. Demo mode no longer asks,
+  so this only affects `EXPO_PUBLIC_DEMO_MODE=false`.
 - **D8. Dead code.** `setLocationFollow` builds a `Promise.all` it never uses; `createDemoStrikes`,
   `getLocationById`, `demoFlashTimer`, `timerStarted`, `selectedLocationCoords` and the
   `glowRing` images are unused.

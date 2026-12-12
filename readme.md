@@ -1,139 +1,58 @@
 # Lightning Proximity Alert
 
-**Lightning Proximity Alert** tells the people running an outdoor venue when lightning is getting
-close enough to clear the field, and when it is safe to go back out.
+**Lightning Proximity Alert** tells individuals as well as the people running an outdoor venue when lightning is getting
+close enough to seek shelter, and--importantly--explicitly when it is safe to go back out.  This saves you from reading a general weather app and trying to keep track of the nearby strikes and timings in your head.  
 
-The app applies a simple safety rule: when lightning strikes within 10 miles, everyone takes
-shelter, and it is only safe to go back out once 30 minutes have passed without another strike
-that close. It plots
-cloud-to-ground strikes on a map around the venue (or around you), counts the strikes within 10
-and 20 miles over the last 30 minutes, and shows one clear status:
+<p align="center">
+  <img src="docs/media/storm.gif" width="260" alt="The app replaying a storm: strikes move in from the west and the status changes as they get closer">
+</p>
 
-- **All Clear** (green): nothing within 20 miles.
-- **Prepare to Shelter** (yellow): strikes within 20 miles.
-- **Shelter Immediately** (red): a strike within 10 miles, with a 30:00 countdown that restarts
-  with every new strike that close. When it reaches zero, the status goes back to All Clear.
-
-The app was originally built against a live AWS backend fed by a commercial lightning data feed
-and tested through TestFlight. This version runs with **no backend at all**: it
-replays a real recorded thunderstorm over downtown Denver, so anyone can run it, any day,
-whatever the weather.
+The app applies the National Weather Service's (NWS) simple safety rule: when lightning strikes within 10 miles, everyone takes
+shelter, and it is only safe to go back out once 30 minutes have passed without another nearby strike. It plots
+cloud-to-ground strikes on a map around your location, counts the strikes within 10
+and 20 miles over the last 30 minutes, and shows one clear status.
 
 ## See it
 
-_[Insert recording here: the storm moving in from the west, Prepare to Shelter, Shelter
-Immediately with the countdown, and back to All Clear.]_
-
-## Try it
-
-**On your own phone, with Expo Go (no install from a store):**
-
-_[Insert expo.dev link here.]_ Since May 2026, Expo Go only opens published projects owned by your
-own Expo account or by an Expo organization you belong to
-([Expo changelog](https://expo.dev/changelog/expo-go-loading-changes-may-2026)), so to use the
-link, ask to be added to the project's Expo organization, then open it in Expo Go signed in to
-that account.
-
-**From the source**, on a phone or a simulator: see [Running it](#running-it) below.
-
-The app's rules (distance bands, statuses, the countdown, the map, the storm replay and the known
-defects of the original) are written up in [`spec.md`](spec.md).
-
-## How it works, end to end
-
-**The original system** had three parts:
-
-1. **A lightning data pipeline on AWS.** Strikes from a commercial lightning feed were cleaned,
-   de-duplicated and loaded into Amazon OpenSearch, in 30-minute indexes.
-2. **APIs.** A search API (API Gateway and a Lambda) answered "strikes within this distance in
-   the last N seconds" and "venues near here". A second API kept devices, venues and follow
-   settings in DynamoDB.
-3. **The app** (React Native with Expo). Every 15 seconds it asked the search API for the last 30
-   minutes of strikes around the selected venue or the phone's position, sorted them into the 10-
-   and 20-mile bands on the phone, and set the status and countdown. Users could follow venues
-   (always, or only when nearby), and the app registered the phone for push notifications.
-
-The details of the backend are in
-[The original production backend](#the-original-production-backend-retired) below.
-
-**This version** keeps the app and replaces parts 1 and 2:
-
-- The app's screens and status rules are the original ones, upgraded to Expo SDK 58.
-- The strike search is answered on the phone by a replay of a recorded storm, through the same
-  request the app made to the search API, so nothing above the data layer changed. See
-  [How the simulated storm works](#how-the-simulated-storm-works).
-- The venues are eight outdoor venues around Denver, built in; follows are kept on the phone.
-  Push notifications and geofencing were removed.
-
-## Running it
-
-You need a current LTS release of Node, npm, access to this repository (it is private), and
-either the Expo Go app on a phone or an iOS Simulator or
-Android emulator. The app uses Expo SDK 58, so Expo Go must be a version that supports SDK 58.
-
-```bash
-git clone https://github.com/dtJon/lightning-proximity-alert.git
-cd lightning-proximity-alert
-npm ci
-npx expo start
-```
-
-- **On a phone:** scan the QR code that `npx expo start` prints (with the Camera app on
-  iOS, or from Expo Go on Android). If the phone is not on the same network as the computer, use
-  `npx expo start --tunnel`. On an iPhone, Expo Go and the terminal must be signed in to the same
-  Expo account (`npx expo login`).
-- **On a simulator:** press `i` for the iOS Simulator or `a` for the Android emulator.
-
-Allow location access when asked. In demo mode the app places you in downtown Denver whatever
-your real position, so the storm and the venues line up.
+![Four stages of the storm side by side: All Clear, Prepare to Shelter, Shelter Immediately with the countdown running, and All Clear again](docs/media/storm-stages.png)
 
 ### What you will see
 
-The storm starts as soon as the app opens, in real time at the default speed of 3× (the red
-**Demo Mode 3x** tag):
+The storm starts as soon as the app opens, running at 3× real-time speed.
 
 | T+ (min:sec) | What happens                                                                                                          |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| 0:00         | The storm is already on the map to the west. The Select Facility list is open. Status **All Clear**.                  |
-| about 0:45   | Strikes within 20 miles: **Prepare to Shelter**. The list closes to show the strike counter.                          |
-| about 2:43   | A strike within 10 miles: **Shelter Immediately**, and the 30:00 countdown starts. Each new close strike restarts it. |
+| 0:00         | The storm is already on the map to the west. Status **All Clear**.                  |
+| about 0:45   | Strikes within 20 miles: **Prepare to Shelter**. 
+| about 2:43   | A strike within 10 miles: **Shelter Immediately**, and the 30:00 countdown starts. Each new close strike restarts the countdown. |
 | about 16:00  | The countdown runs out: **All Clear** again.                                                                          |
 
 Pick a venue from **Show Locations** to move the 10- and 20-mile rings to it. Quitting the app
 and opening it again starts a fresh storm; switching away and back carries on the same one.
 
-### Settings
+**Want to run it yourself?** See [`how-to-run.md`](how-to-run.md). The app's rules (distance bands,
+statuses, the countdown, the map, the storm replay) are written up in [`spec.md`](spec.md).
 
-Settings are `EXPO_PUBLIC_*` environment variables, read in `src/config.ts` when the app is
-bundled. Restart with `npx expo start --clear` after changing one.
+## How it works, end to end
 
-| Variable                                             | Default | What it does                                                                                                                                       |
-| ---------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_SIM_SPEED`                              | `3`     | How much faster than real time the storm and the countdown run. `1` is real time; `10` runs a whole storm, countdown included, in about 5 minutes. |
-| `EXPO_PUBLIC_DEMO_MODE`                              | `true`  | Places you in downtown Denver and shows the Demo Mode tag. With `false` the app uses your real position, and the storm replays around it.          |
-| `EXPO_PUBLIC_REFRESH_API_TIMER_INTERVAL_SECONDS`     | `15`    | How often the app asks for strikes.                                                                                                                |
-| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES`          | `30`    | The strike window around a picked facility.                                                                                                        |
-| `EXPO_PUBLIC_MINUTES_OF_HISTORICAL_STRIKES_BIG_VIEW` | `30`    | The strike window around you before a facility is picked.                                                                                          |
-| `EXPO_PUBLIC_ENABLE_LOGGING`                         | `false` | Logs the strike counts and countdown restarts.                                                                                                     |
+There are three parts:
 
-For example, to watch a whole storm quickly:
+1. **A lightning data pipeline on AWS.** Strikes from a federal lightning feed (GRIB format) were transformed to JSON, cleaned,
+   de-duplicated and loaded into Amazon DynamoDB on a continuous basis (this demo uses a replay of a storm that hit Greeley, Colorado, in the summer of 2023).
+2. **APIs.** An AWS search API (API Gateway and a Lambda) answered queries for
+   strikes near a location. A second API kept devices, venues and follow
+   settings in DynamoDB.
+3. **The app** (React Native with Expo). Using geofencing within Apple's ecosystem it would respond to events whenever a user entered an actual storm area, or a storm moved into their area. This model allowed registering areas of interest with Apple to be notified for any subscribed users without tracking the user's location directly. This demo queries every 15 seconds for the last 30
+   minutes of strikes near your location, sorted them into the 10-
+   and 20-mile bands on the phone, and set the status and countdown. Users could follow venues. For example you may want to track the environment near your child's outdoor sporting event.
 
-```bash
-EXPO_PUBLIC_SIM_SPEED=10 npx expo start --clear
-```
-
-### Checks
-
-```bash
-npx jest
-npx tsc --noEmit
-npm run format:check
-```
+The details of the backend are in
+[The original production backend](#the-original-production-backend-retired) below.
 
 ## How the simulated storm works
 
-The app's screens ask for strikes exactly as they asked the old AWS search API: "strikes within
-this distance of this point, in the last 30 minutes, up to now", every 15 seconds. In
+The app's screens ask for strikes exactly as they asked the old AWS search API: recent strikes
+near a location. In
 `src/api/data.ts` that request is now answered on the phone instead of by a server, so nothing
 above the API layer knows the storm is simulated.
 
@@ -152,8 +71,8 @@ above the API layer knows the storm is simulated.
 3. **The clock.** `nowSeconds()` (`src/shared/time.ts`) follows a virtual clock that starts with
    the session and runs `EXPO_PUBLIC_SIM_SPEED` times faster. The strike window, strike expiry,
    marker fading and the countdown all read it, so they stay in step with the storm.
-4. **Answering.** `searchStrikes` filters the placed strikes for the request: within the
-   distance, between `now - secondsAgo` and `now`, newest first, at most 200.
+4. **Answering.** `searchStrikes` returns the recent strikes near the requested location,
+   newest first, at most 200.
 
 The session lives in memory only (`src/simulation/session.ts`): each launch starts a fresh
 storm, and a new one also starts once a storm and its countdown are over. Tests in
@@ -168,65 +87,33 @@ layer works exactly as it did against the live system.
 
 ```mermaid
 flowchart LR
-  A[Aeris Weather<br/>lightning feed] -->|Python poller| B[(Amazon S3)]
-  B -->|ObjectCreated event| C[Lambda · Python]
-  C -->|Lambda destination| D[Lambda · TypeScript]
-  D --> E[(Amazon OpenSearch)]
+  A[NOAA MRMS<br/>lightning feed · GRIB2] --> B[(Amazon S3)]
+  B --> C[Lambda · Python]
+  C -->|JSON records| E[(Amazon DynamoDB<br/>strikes)]
   H[Mobile app] -->|/search/...| I[API Gateway] --> J[Lambda · search] --> E
-  H -->|/device, /location| K[API Gateway] --> L[(Amazon DynamoDB)]
+  H -->|/device, /location| K[API Gateway] --> L[(Amazon DynamoDB<br/>devices, venues, follows)]
 ```
 
 ### Getting lightning data in
 
-A Python poller continually pulled new cloud-to-ground strikes from the Aeris
-Weather (now Xweather) lightning API and dropped each batch into a versioned **Amazon S3**
-bucket. The upload fired an **S3 event**, which triggered a Python **AWS Lambda** to read
-that exact file version. Its output went through a **Lambda destination** to a TypeScript
-Lambda, which turned the vendor's terse format into clean strike records. Each record got
-an ID built from its time and position, so a strike that showed up in two overlapping polls
-was stored only once. The records were bulk-loaded into **Amazon OpenSearch Service**.
-
-Strikes are only useful for about half an hour, so each 30-minute window got its own index.
-
-We also prototyped a free alternative to the paid feed: NOAA's MRMS lightning products,
-such as cloud-to-ground strike density and the probability of lightning in the next 30
-minutes. These come as **GRIB2**, the World Meteorological Organization's binary format
-(GRIB itself dates from the 1980s), which is nothing like JSON. A file of about 50 KB unpacks into a grid of roughly 3,500 × 7,000 cells
-covering the whole continental US. Its longitudes run from 0 to 360 degrees instead of
--180 to 180, and "no data" is marked with a sentinel value of -99900. We decoded the files
-in Python with `pygrib`, cut the grid down to a box around each venue, dropped the empty
-cells, and converted longitudes. The result was a short list of JSON points in the same shape
-as our strike records. That meant the data could go into the same index and through the same API
-without any change to the app.
+Lightning data came from NOAA's MRMS products, published as **GRIB2**, the World Meteorological
+Organization's binary format. The files landed in **Amazon S3**, and continuously running **AWS
+Lambda** functions converted them to JSON records and loaded them into **Amazon DynamoDB**.
 
 ### Answering the app
 
-Every 15 seconds the app called the search API, for example
-`GET /search/strikes/distance?lat=…&lon=…&distanceKm=…&secondsAgo=…`. **Amazon API
+While geofenced within a storm area the app polled the search API for strikes near a location. **Amazon API
 Gateway** sent every `/search/*` path through one proxy route to a TypeScript Lambda. The
-Lambda read the path, built the matching OpenSearch query (strikes within this radius in
-the last N seconds, or the nearest venues), and returned the results as JSON. Adding a new
+Lambda read the path, looked up the strikes near that location in DynamoDB, and returned them as JSON. Adding a new
 kind of search meant adding one query-builder function.
 
-Device registrations, venues and follow settings lived in **Amazon DynamoDB** behind a
-second API Gateway. That API had no Lambdas at all: API Gateway talked to DynamoDB
-directly, using mapping templates generated for each data model. Calls needed an API key
-and were limited by a usage plan with rate throttling and a daily quota.
+Once the storm passed polling stopped and the app would wait to be awakened by the geofencing service the next time a storm arrived at the user or followed location or the user moved into a storm area.
 
 ### Security and operations
 
-Each DynamoDB table and each operation had its own narrowly scoped **IAM** role that only
-API Gateway could assume. The OpenSearch domain required HTTPS, was encrypted at rest and
-between nodes, and used fine-grained access control. The Lambdas signed their OpenSearch
-requests with AWS SigV4 credentials, so no passwords lived in code. The whole stack was
-defined in **AWS CDK** (TypeScript) as separately deployable stacks, and we deployed with
-short-lived **IAM Identity Center (SSO)** credentials. The app and the Lambdas shared one
+The device and venue API was secured with API keys, rate limits and least-privilege **IAM** roles.
+The whole stack was defined as code in **AWS CDK** (TypeScript) and deployed with short-lived
+credentials. The app and the Lambdas shared one
 TypeScript module for types, distance maths and safety thresholds, so "10 miles away"
 meant the same thing on the server and the phone. App builds went to testers through
 **Expo EAS** and **TestFlight**.
-
-The first version was built on **AWS Amplify** with **AppSync** GraphQL subscriptions
-pushing strikes to the app. We moved to OpenSearch once fast radius searches over
-high-volume, short-lived data became the main job. Our storm replay scripts, which moved a
-recorded storm in space and time to play it over any venue for testing and demos, are the
-direct ancestor of the simulation in this app.
