@@ -30,3 +30,6 @@ yarn-error.log
 # Local Claude Code settings and session notes
 .claude/settings.local.json
 save-state.md
+
+# Full-size storm recording; the readme uses the GIF
+docs/media/storm.mp4
