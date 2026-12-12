@@ -78,12 +78,10 @@ The session lives in memory only (`src/simulation/session.ts`): each launch star
 storm, and a new one also starts once a storm and its countdown are over. Tests in
 `src/simulation/__tests__/` pin the schedule above.
 
-## The original production backend (retired)
+## The original production backend
 
-Before this standalone version, the app ran on a production AWS backend that we designed,
-built and operated. That backend has been retired and its code isn't in this repo. The
-simulation here answers the same API calls the app made, so everything above the data
-layer works exactly as it did against the live system.
+To save operational costs I retired the original backend and published this version with the simulation mode.  The original app ran on a production AWS backend that we designed,
+built and operated. 
 
 ```mermaid
 flowchart LR
