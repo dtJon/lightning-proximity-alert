@@ -10,7 +10,7 @@ close enough to seek shelter, and--importantly--explicitly when it is safe to go
 The app applies the National Weather Service's (NWS) simple safety rule: when lightning strikes within 10 miles, everyone takes
 shelter, and it is only safe to go back out once 30 minutes have passed without another nearby strike. It plots
 cloud-to-ground strikes on a map around your location, counts the strikes within 10
-and 20 miles over the last 30 minutes, and shows one clear status:
+and 20 miles over the last 30 minutes, and shows one clear status.
 
 ## See it
 
@@ -18,7 +18,7 @@ and 20 miles over the last 30 minutes, and shows one clear status:
 
 ### What you will see
 
-The storm starts as soon as the app opens, running at 3× realy time speed.
+The storm starts as soon as the app opens, running at 3× real-time speed.
 
 | T+ (min:sec) | What happens                                                                                                          |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- |
@@ -26,6 +26,7 @@ The storm starts as soon as the app opens, running at 3× realy time speed.
 | about 0:45   | Strikes within 20 miles: **Prepare to Shelter**. 
 | about 2:43   | A strike within 10 miles: **Shelter Immediately**, and the 30:00 countdown starts. Each new close strike restarts the countdown. |
 | about 16:00  | The countdown runs out: **All Clear** again.                                                                          |
+
 Pick a venue from **Show Locations** to move the 10- and 20-mile rings to it. Quitting the app
 and opening it again starts a fresh storm; switching away and back carries on the same one.
 

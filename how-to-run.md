@@ -15,7 +15,7 @@ npx expo start
 
 - **On a phone:** scan the QR code that `npx expo start` prints (with the Camera app on
   iOS, or from Expo Go on Android). If the phone is not on the same network as the computer, use
-  `npx expo start --tunnel`. On an iPhone, Expo Go and the terminal must be signed in to the same
+  `npx expo start --tunnel`. On an iPhone, Expo Go and the terminal must be signed in to your own Expo account.
 - **On a simulator:** press `i` for the iOS Simulator or `a` for the Android emulator.
 
 In demo mode the app places you in downtown Denver without asking for your location. To use your real position instead, set
